@@ -10,7 +10,11 @@ import useWatchlist from './hooks/useWatchlist'
 import useMyServices from './hooks/useMyServices'
 import useAlerts from './hooks/useAlerts'
 import useTitleDetails from './hooks/useTitleDetails'
+import useDiary from './hooks/useDiary'
+import LogModal from './components/LogModal'
+import DiaryView, { RatingPill } from './components/DiaryView'
 import { streamingServices } from './services'
+import { criterionFor } from './criterion'
 import './App.css'
 
 const IMAGE_BASE = 'https://image.tmdb.org/t/p/w200'
@@ -59,7 +63,8 @@ function getServiceUrl(providerName, title) {
 
 const formatRuntime = m => m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ''}` : `${m}m`
 
-function PosterCard({ item, saved, mine = [], details, onSelect, onToggleSave }) {
+function PosterCard({ item, saved, mine = [], details, rating, onSelect, onToggleSave }) {
+  const crit = criterionFor(item)
   return (
     <div className="card-wrap">
       <button className={`result-card${mine.length ? ' on-mine' : ''}`} onClick={() => onSelect(item)}>
@@ -72,6 +77,12 @@ function PosterCard({ item, saved, mine = [], details, onSelect, onToggleSave })
             <span className="mine-badge" title={`On ${mine.map(s => s.name).join(', ')}`}>
               {mine.slice(0, 3).map(s => <img key={s.name} src={`${LOGO_BASE}${s.logo_path}`} alt="" />)}
               On your services
+            </span>
+          )}
+          {(rating != null || crit) && (
+            <span className="card-badges">
+              {crit && <span className="crit-mark" title={crit.spine ? `Criterion Collection #${crit.spine}` : 'Criterion Collection release'}>C</span>}
+              {rating != null && <RatingPill rating={rating} />}
             </span>
           )}
         </div>
@@ -125,13 +136,15 @@ export default function App() {
   const [searching, setSearching] = useState(false)
   const [loadingProviders, setLoadingProviders] = useState(false)
   const [error, setError] = useState(null)
-  const [page, setPage] = useState('landing') // 'landing' | 'results' | 'watchlist'
+  const [page, setPage] = useState('landing') // 'landing' | 'results' | 'watchlist' | 'diary'
   const [showPicker, setShowPicker] = useState(false)
   const [showAccount, setShowAccount] = useState(false)
   const auth = useAuth()
   // the password-reset email link lands here; open the "new password" form
   useEffect(() => { if (auth.recovering) setShowAccount(true) }, [auth.recovering])
   const watchlist = useWatchlist()
+  const diary = useDiary()
+  const [logging, setLogging] = useState(null) // { item, entry? } while the log/rate form is open
   const myServices = useMyServices()
   const alerts = useAlerts(watchlist.items, myServices.keys)
   const titleDetails = useTitleDetails(watchlist.items)
@@ -168,10 +181,10 @@ export default function App() {
     setSearching(false)
   }
 
-  // from = 'watchlist' keeps the watchlist as the page to go back to
-  async function handleSelect(item, from = page === 'watchlist' ? 'watchlist' : 'results') {
-    if (from === 'watchlist') {
-      setPage('watchlist')
+  // from = 'watchlist' or 'diary' keeps that page as the one to go back to
+  async function handleSelect(item, from = page === 'watchlist' || page === 'diary' ? page : 'results') {
+    if (from === 'watchlist' || from === 'diary') {
+      setPage(from)
     } else {
       setQuery(item.title || item.name) // fill the search bar with the selected title
       setPage('results')
@@ -190,9 +203,9 @@ export default function App() {
     setLoadingProviders(false)
   }
 
-  function toggleWatchlist() {
-    // leaving the watchlist returns to search results if there are any, else the landing page
-    setPage(p => (p === 'watchlist' ? (results.length ? 'results' : 'landing') : 'watchlist'))
+  function togglePage(target) {
+    // leaving the watchlist/diary returns to search results if there are any, else the landing page
+    setPage(p => (p === target ? (results.length ? 'results' : 'landing') : target))
     setSelected(null)
     setProviders(null)
     setError(null)
@@ -314,8 +327,14 @@ export default function App() {
       </button>
       <AlertsPanel alerts={alerts} onOpenTitle={item => handleSelect(item, 'watchlist')} />
       <button
+        className={`nav-btn${page === 'diary' ? ' active' : ''}`}
+        onClick={() => togglePage('diary')}
+      >
+        {page === 'diary' ? '← Back' : 'Diary'}
+      </button>
+      <button
         className={`nav-btn${page === 'watchlist' ? ' active' : ''}`}
-        onClick={toggleWatchlist}
+        onClick={() => togglePage('watchlist')}
       >
         {page === 'watchlist' ? '← Back' : 'Watchlist'}
         {page !== 'watchlist' && watchlist.items.length > 0 && (
@@ -338,6 +357,7 @@ export default function App() {
   const picker = (
     <>
       {showPicker && <ServicesPicker myServices={myServices} onClose={() => setShowPicker(false)} />}
+      {logging && <LogModal key={logging.entry?.entryId || 'new'} item={logging.item} entry={logging.entry} diary={diary} watchlist={watchlist} onClose={() => setLogging(null)} />}
       {showAccount && <AccountModal auth={auth} onClose={() => { setShowAccount(false); auth.doneRecovering() }} />}
     </>
   )
@@ -385,6 +405,7 @@ export default function App() {
                 key={`${item.media_type}:${item.id}`}
                 item={item}
                 saved={watchlist.has(item)}
+                rating={diary.ratingFor(item)}
                 onSelect={handleSelect}
                 onToggleSave={watchlist.toggle}
               />
@@ -420,6 +441,7 @@ export default function App() {
                         saved
                         mine={alerts.mineFor(item)}
                         details={titleDetails.get(item)}
+                        rating={diary.ratingFor(item)}
                         onSelect={handleSelect}
                         onToggleSave={watchlist.toggle}
                       />
@@ -438,6 +460,14 @@ export default function App() {
           </div>
         )}
 
+        {page === 'diary' && !selected && (
+          <DiaryView
+            diary={diary}
+            onOpenTitle={item => handleSelect(item, 'diary')}
+            onEdit={entry => setLogging({ item: entry, entry })}
+          />
+        )}
+
         {page === 'results' && !selected && !searching && results.length === 0 && (
           <p className="empty-state">No results found for "{query}"</p>
         )}
@@ -446,7 +476,7 @@ export default function App() {
         {selected && (
           <div className="detail-view">
             <button className="back-btn" onClick={handleBack}>
-              {page === 'watchlist' ? '← Back to watchlist' : '← Back to results'}
+              {page === 'watchlist' ? '← Back to watchlist' : page === 'diary' ? '← Back to diary' : '← Back to results'}
             </button>
 
             <div className="detail-header">
@@ -461,12 +491,35 @@ export default function App() {
                 <div className="detail-type">{selected.media_type === 'tv' ? 'TV Show' : 'Movie'}</div>
                 <h2>{selected.title || selected.name}</h2>
                 {selected.overview && <p className="overview">{selected.overview}</p>}
-                <button
-                  className={`detail-save-btn${watchlist.has(selected) ? ' saved' : ''}`}
-                  onClick={() => watchlist.toggle(selected)}
-                >
-                  {watchlist.has(selected) ? '✓ In watchlist' : '+ Add to watchlist'}
-                </button>
+                {criterionFor(selected) && (
+                  <a className="crit-link" href={criterionFor(selected).url} target="_blank" rel="noopener noreferrer">
+                    <span className="crit-mark" aria-hidden="true">C</span>
+                    {criterionFor(selected).spine ? `Criterion Collection #${criterionFor(selected).spine}` : 'In the Criterion Collection'} · on disc
+                  </a>
+                )}
+                <div className="detail-actions">
+                  <button
+                    className={`detail-save-btn${watchlist.has(selected) ? ' saved' : ''}`}
+                    onClick={() => watchlist.toggle(selected)}
+                  >
+                    {watchlist.has(selected) ? '✓ In watchlist' : '+ Add to watchlist'}
+                  </button>
+                  <button className="detail-save-btn log" onClick={() => setLogging({ item: selected })}>
+                    {diary.forTitle(selected).length ? '+ Log again' : '★ Log / rate'}
+                  </button>
+                </div>
+                {diary.forTitle(selected).length > 0 && (
+                  <div className="your-views">
+                    {diary.forTitle(selected).map(e => (
+                      <button key={e.entryId} className="your-view" onClick={() => setLogging({ item: selected, entry: e })} title="Edit this entry">
+                        {e.rating != null ? <RatingPill rating={e.rating} /> : <span className="hint">no rating</span>}
+                        <span>{e.rewatch ? 'Rewatched' : 'Watched'} {new Date(`${e.watched}T12:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                        {e.liked && <span className="flag like">♥</span>}
+                        {e.review && <span className="your-review">“{e.review.length > 90 ? `${e.review.slice(0, 90)}…` : e.review}”</span>}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
 

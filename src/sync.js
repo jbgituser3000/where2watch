@@ -4,6 +4,7 @@ import { supabase } from './lib/supabase'
 const SYNCED = {
   'where2watch:watchlist': 'watchlist',
   'where2watch:services': 'services',
+  'where2watch:diary': 'diary',
 }
 export const STORAGE_EVENT = 'where2watch:synced'
 
@@ -11,6 +12,7 @@ const watchKey = i => `${i.media_type}:${i.id}`
 const MERGE = {
   watchlist: watchKey,
   services: s => s.key,
+  diary: e => e.entryId,
 }
 
 let userId = null
@@ -55,7 +57,7 @@ export function localChanged(key) {
 // false on a restored session or refocus, so removals on other devices carry over
 async function pull(merge) {
   const id = userId
-  const { data, error } = await supabase.from('user_data').select('watchlist, services').eq('user_id', id).maybeSingle()
+  const { data, error } = await supabase.from('user_data').select(Object.values(SYNCED).join(', ')).eq('user_id', id).maybeSingle()
   if (error || id !== userId) return
   for (const [key, col] of Object.entries(SYNCED)) {
     const local = readLocal(key)

@@ -89,7 +89,7 @@ export default function AccountModal({ auth, onClose }) {
             </div>
             <button className="modal-close" onClick={onClose} aria-label="Close">×</button>
           </div>
-          <p className="hint">Your watchlist and streaming services are saved to your account, so they follow you to any device you log in on.</p>
+          <p className="hint">Your watchlist, diary and streaming services are saved to your account, so they follow you to any device you log in on.</p>
           <div className="account-actions">
             <button className="nav-btn" onClick={() => switchTo('reset')}>Change password</button>
             <button className="nav-btn" onClick={signOut} disabled={busy}>Log out</button>
@@ -106,8 +106,8 @@ export default function AccountModal({ auth, onClose }) {
     reset: 'Choose a new password',
   }
   const blurbs = {
-    login: 'Get your watchlist and services on every device.',
-    signup: 'Free. Saves your watchlist and services so they follow you to any device.',
+    login: 'Get your watchlist, diary and services on every device.',
+    signup: 'Free. Saves your watchlist, diary and services so they follow you to any device.',
     forgot: 'Enter your email and we\'ll send you a link to set a new password.',
     reset: 'Pick a new password for your account.',
   }

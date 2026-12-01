@@ -1,6 +1,7 @@
 import { useState } from 'react'
+import { criterionFor } from '../criterion'
 
-export const NO_FILTERS = { type: 'all', length: 'any', genre: '', decade: '', mine: false, topRated: false }
+export const NO_FILTERS = { type: 'all', length: 'any', genre: '', decade: '', mine: false, topRated: false, criterion: false }
 
 const LENGTHS = [
   { id: 'any', label: 'Any length' },
@@ -17,6 +18,7 @@ export function matches(item, f, details, mineFor) {
   if (f.type !== 'all' && item.media_type !== f.type) return false
   if (f.decade && decadeOf(item) !== Number(f.decade)) return false
   if (f.mine && !mineFor(item).length) return false
+  if (f.criterion && !criterionFor(item)) return false
   if (f.length !== 'any' || f.genre || f.topRated) {
     if (!details) return false // details still loading
     const len = LENGTHS.find(l => l.id === f.length)
@@ -39,6 +41,7 @@ export default function WatchlistFilters({ items, filters, setFilters, getDetail
   // only offer genres and decades that are actually on the list
   const genres = [...new Set(items.flatMap(i => getDetails(i)?.genres || []))].sort()
   const decades = [...new Set(items.map(decadeOf).filter(Boolean))].sort((a, b) => b - a)
+  const criterionCount = items.filter(criterionFor).length
 
   return (
     <div className="filters">
@@ -74,6 +77,9 @@ export default function WatchlistFilters({ items, filters, setFilters, getDetail
               {decades.map(d => <option key={d} value={d}>{d}s</option>)}
             </select>
             <Chip on={filters.topRated} onClick={() => set({ topRated: !filters.topRated })}>★ Rated 7+</Chip>
+            <Chip on={filters.criterion} onClick={() => set({ criterion: !filters.criterion })}>
+              <span className="crit-mark" aria-hidden="true">C</span> Criterion on disc ({criterionCount})
+            </Chip>
             {hasServices && (
               <Chip on={filters.mine} onClick={() => set({ mine: !filters.mine })}>On my services</Chip>
             )}

@@ -1,13 +1,22 @@
--- where2watch accounts: one row per user holding the synced watchlist + services.
+-- where2watch accounts: one row per user holding the synced watchlist, services and diary.
 create table if not exists public.user_data (
   user_id    uuid primary key references auth.users (id) on delete cascade,
   watchlist  jsonb not null default '[]'::jsonb,
   services   jsonb not null default '[]'::jsonb,
+  diary      jsonb not null default '[]'::jsonb,
   updated_at timestamptz not null default now(),
   constraint watchlist_is_array check (jsonb_typeof(watchlist) = 'array'),
   constraint services_is_array  check (jsonb_typeof(services) = 'array'),
-  constraint size_limit check (pg_column_size(watchlist) + pg_column_size(services) < 512000)
+  constraint diary_is_array     check (jsonb_typeof(diary) = 'array'),
+  constraint size_limit check (pg_column_size(watchlist) + pg_column_size(services) + pg_column_size(diary) < 2000000)
 );
+
+-- 2026-11-30: diary (ratings/logs) added to an existing table
+alter table public.user_data add column if not exists diary jsonb not null default '[]'::jsonb;
+alter table public.user_data drop constraint if exists diary_is_array;
+alter table public.user_data add constraint diary_is_array check (jsonb_typeof(diary) = 'array');
+alter table public.user_data drop constraint if exists size_limit;
+alter table public.user_data add constraint size_limit check (pg_column_size(watchlist) + pg_column_size(services) + pg_column_size(diary) < 2000000);
 
 alter table public.user_data enable row level security;
 
