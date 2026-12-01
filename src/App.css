@@ -815,14 +815,16 @@ html, body {
 }
 .rating-pill.lg { min-width: 46px; font-size: 1rem; padding: 4px 9px; }
 
+.crit-logo { display: inline-block; width: 1em; height: 1em; flex-shrink: 0; }
+.crit-logo.inline { width: 1.05em; height: 1.05em; vertical-align: -0.17em; color: #e8e2d4; }
+.filter-chip .crit-logo { margin-right: 3px; }
+/* on posters: white logo on a dark disc so it reads on any artwork */
 .crit-mark {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 20px; height: 20px; border-radius: 50%;
-  background: #f5f0e6; color: #111;
-  font: 800 0.72rem/1 Georgia, 'Times New Roman', serif;
-  flex-shrink: 0;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: rgba(8, 8, 15, 0.85); border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #fff; font-size: 14px;
 }
-.filter-chip .crit-mark { width: 17px; height: 17px; font-size: 0.65rem; margin-right: 2px; vertical-align: -3px; }
 
 /* poster corner: Criterion + your rating */
 .card-badges {
@@ -832,7 +834,7 @@ html, body {
 .card-badges .rating-pill { background: rgba(8, 8, 15, 0.88); }
 
 .crit-link {
-  display: inline-flex; align-items: center; gap: 8px;
+  display: inline-flex; align-items: center; gap: 8px; font-size: 0.9rem;
   margin-top: 14px;
   color: #e8e2d4; font-size: 0.9rem; font-weight: 600; text-decoration: none;
 }
@@ -854,7 +856,6 @@ html, body {
 
 .flag { color: #8a8aa8; font-size: 0.85rem; font-weight: 700; }
 .flag.like { color: #f472b6; }
-.flag.crit { color: #e8e2d4; font-family: Georgia, serif; }
 
 /* log modal */
 .log-modal { max-width: 520px; }

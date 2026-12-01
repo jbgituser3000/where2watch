@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import CriterionLogo from './components/CriterionLogo'
 import { searchMulti, getWatchProviders } from './api/tmdb'
 import Globe from './components/Globe'
 import ServicesPicker from './components/ServicesPicker'
@@ -81,7 +82,7 @@ function PosterCard({ item, saved, mine = [], details, rating, onSelect, onToggl
           )}
           {(rating != null || crit) && (
             <span className="card-badges">
-              {crit && <span className="crit-mark" title={crit.spine ? `Criterion Collection #${crit.spine}` : 'Criterion Collection release'}>C</span>}
+              {crit && <span className="crit-mark"><CriterionLogo title={crit.spine ? `Criterion Collection #${crit.spine}` : 'Criterion Collection release'} /></span>}
               {rating != null && <RatingPill rating={rating} />}
             </span>
           )}
@@ -493,7 +494,7 @@ export default function App() {
                 {selected.overview && <p className="overview">{selected.overview}</p>}
                 {criterionFor(selected) && (
                   <a className="crit-link" href={criterionFor(selected).url} target="_blank" rel="noopener noreferrer">
-                    <span className="crit-mark" aria-hidden="true">C</span>
+                    <CriterionLogo className="inline" />
                     {criterionFor(selected).spine ? `Criterion Collection #${criterionFor(selected).spine}` : 'In the Criterion Collection'} · on disc
                   </a>
                 )}

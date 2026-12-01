@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import CriterionLogo from './CriterionLogo'
 import { criterionFor } from '../criterion'
 
 export const NO_FILTERS = { type: 'all', length: 'any', genre: '', decade: '', mine: false, topRated: false, criterion: false }
@@ -78,7 +79,7 @@ export default function WatchlistFilters({ items, filters, setFilters, getDetail
             </select>
             <Chip on={filters.topRated} onClick={() => set({ topRated: !filters.topRated })}>★ Rated 7+</Chip>
             <Chip on={filters.criterion} onClick={() => set({ criterion: !filters.criterion })}>
-              <span className="crit-mark" aria-hidden="true">C</span> Criterion on disc ({criterionCount})
+              <CriterionLogo className="inline" /> Criterion on disc ({criterionCount})
             </Chip>
             {hasServices && (
               <Chip on={filters.mine} onClick={() => set({ mine: !filters.mine })}>On my services</Chip>

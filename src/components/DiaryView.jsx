@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import CriterionLogo from './CriterionLogo'
 import { formatRating } from '../hooks/useDiary'
 import { keyOf } from '../hooks/useWatchlist'
 import { criterionFor } from '../criterion'
@@ -98,7 +99,7 @@ export default function DiaryView({ diary, onOpenTitle, onEdit }) {
                     <RatingPill rating={e.rating} />
                     {e.liked && <span className="flag like" title="Liked">♥</span>}
                     {e.rewatch && <span className="flag" title="Rewatch">↻</span>}
-                    {criterionFor(e) && <span className="flag crit" title="Has a Criterion release">C</span>}
+                    {criterionFor(e) && <CriterionLogo className="inline" title="Has a Criterion release" />}
                   </div>
                   {e.review && <p className="diary-review">{e.review}</p>}
                 </div>
