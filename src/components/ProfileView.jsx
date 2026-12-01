@@ -1,0 +1,83 @@
+import { useRef, useState } from 'react'
+import { setAvatar, removeAvatar, avatarUrl } from '../avatar'
+import DiaryView from './DiaryView'
+
+export function Avatar({ user, size = 22, className = '' }) {
+  const url = avatarUrl(user)
+  const style = { width: size, height: size, fontSize: size * 0.42 }
+  return url
+    ? <img className={`avatar ${className}`} src={url} alt="" style={style} />
+    : <span className={`avatar initial ${className}`} style={style}>{user?.email?.[0]?.toUpperCase() || '?'}</span>
+}
+
+// Profile: picture + account, with the viewer's diary below
+export default function ProfileView({ auth, diary, onOpenAccount, onOpenTitle, onEdit }) {
+  const fileRef = useRef(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(null)
+  const user = auth.user
+
+  async function pick(e) {
+    const file = e.target.files?.[0]
+    e.target.value = '' // let the same file be picked again
+    if (!file) return
+    setBusy(true)
+    setError(null)
+    try { await setAvatar(user, file) } catch (err) { setError(err.message || 'Upload failed. Try again.') }
+    setBusy(false)
+  }
+
+  async function remove() {
+    setBusy(true)
+    setError(null)
+    try { await removeAvatar(user) } catch (err) { setError(err.message || 'Couldn\'t remove it. Try again.') }
+    setBusy(false)
+  }
+
+  return (
+    <div className="profile-view">
+      <div className="profile-head">
+        {user ? (
+          <>
+            <button
+              type="button"
+              className={`profile-pic${busy ? ' busy' : ''}`}
+              onClick={() => fileRef.current?.click()}
+              disabled={busy}
+              title="Change profile picture"
+            >
+              <Avatar user={user} size={96} />
+              <span className="profile-pic-edit">{busy ? '…' : avatarUrl(user) ? 'Change' : 'Add photo'}</span>
+            </button>
+            <input ref={fileRef} type="file" accept="image/*" hidden onChange={pick} />
+            <div className="profile-info">
+              <h2 className="section-title">{user.email.split('@')[0]}</h2>
+              <p className="hint">{user.email}</p>
+              <div className="profile-actions">
+                <button className="link-btn" onClick={() => fileRef.current?.click()} disabled={busy}>
+                  {avatarUrl(user) ? 'Change picture' : 'Add a profile picture'}
+                </button>
+                {avatarUrl(user) && <button className="link-btn" onClick={remove} disabled={busy}>Remove</button>}
+                <button className="link-btn" onClick={onOpenAccount}>Account settings</button>
+              </div>
+              {error && <p className="error account-msg">{error}</p>}
+            </div>
+          </>
+        ) : (
+          <>
+            <span className="avatar initial" style={{ width: 96, height: 96, fontSize: 40 }}>?</span>
+            <div className="profile-info">
+              <h2 className="section-title">Your profile</h2>
+              <p className="hint">Your diary is saved on this device. Log in to add a profile picture and keep your diary and watchlist on every device.</p>
+              <div className="profile-actions">
+                <button className="search-btn" onClick={onOpenAccount}>Log in or sign up</button>
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+
+      <DiaryView diary={diary} onOpenTitle={onOpenTitle} onEdit={onEdit} />
+    </div>
+  )
+}

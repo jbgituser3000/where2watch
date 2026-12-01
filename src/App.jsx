@@ -13,7 +13,8 @@ import useAlerts from './hooks/useAlerts'
 import useTitleDetails from './hooks/useTitleDetails'
 import useDiary from './hooks/useDiary'
 import LogModal from './components/LogModal'
-import DiaryView, { RatingPill } from './components/DiaryView'
+import { RatingPill } from './components/DiaryView'
+import ProfileView, { Avatar } from './components/ProfileView'
 import { streamingServices } from './services'
 import { criterionFor } from './criterion'
 import './App.css'
@@ -137,7 +138,7 @@ export default function App() {
   const [searching, setSearching] = useState(false)
   const [loadingProviders, setLoadingProviders] = useState(false)
   const [error, setError] = useState(null)
-  const [page, setPage] = useState('landing') // 'landing' | 'results' | 'watchlist' | 'diary'
+  const [page, setPage] = useState('landing') // 'landing' | 'results' | 'watchlist' | 'profile'
   const [showPicker, setShowPicker] = useState(false)
   const [showAccount, setShowAccount] = useState(false)
   const auth = useAuth()
@@ -182,9 +183,9 @@ export default function App() {
     setSearching(false)
   }
 
-  // from = 'watchlist' or 'diary' keeps that page as the one to go back to
-  async function handleSelect(item, from = page === 'watchlist' || page === 'diary' ? page : 'results') {
-    if (from === 'watchlist' || from === 'diary') {
+  // from = 'watchlist' or 'profile' keeps that page as the one to go back to
+  async function handleSelect(item, from = page === 'watchlist' || page === 'profile' ? page : 'results') {
+    if (from === 'watchlist' || from === 'profile') {
       setPage(from)
     } else {
       setQuery(item.title || item.name) // fill the search bar with the selected title
@@ -205,7 +206,7 @@ export default function App() {
   }
 
   function togglePage(target) {
-    // leaving the watchlist/diary returns to search results if there are any, else the landing page
+    // leaving the watchlist/profile returns to search results if there are any, else the landing page
     setPage(p => (p === target ? (results.length ? 'results' : 'landing') : target))
     setSelected(null)
     setProviders(null)
@@ -328,12 +329,6 @@ export default function App() {
       </button>
       <AlertsPanel alerts={alerts} onOpenTitle={item => handleSelect(item, 'watchlist')} />
       <button
-        className={`nav-btn${page === 'diary' ? ' active' : ''}`}
-        onClick={() => togglePage('diary')}
-      >
-        {page === 'diary' ? '← Back' : 'Diary'}
-      </button>
-      <button
         className={`nav-btn${page === 'watchlist' ? ' active' : ''}`}
         onClick={() => togglePage('watchlist')}
       >
@@ -342,16 +337,14 @@ export default function App() {
           <span className="nav-count">{watchlist.items.length}</span>
         )}
       </button>
-      {auth.enabled && (
-        <button
-          className="nav-btn account"
-          onClick={() => setShowAccount(true)}
-          aria-label={auth.user ? `Account: ${auth.user.email}` : 'Log in or sign up'}
-          title={auth.user ? auth.user.email : undefined}
-        >
-          {auth.user ? <span className="account-initial">{auth.user.email[0].toUpperCase()}</span> : 'Log in'}
-        </button>
-      )}
+      <button
+        className={`nav-btn account${page === 'profile' ? ' active' : ''}`}
+        onClick={() => togglePage('profile')}
+        aria-label={auth.user ? `Profile: ${auth.user.email}` : 'Profile'}
+        title={auth.user ? auth.user.email : undefined}
+      >
+        {page === 'profile' ? '← Back' : <>{auth.user && <Avatar user={auth.user} size={24} />}Profile</>}
+      </button>
     </nav>
   )
 
@@ -461,10 +454,12 @@ export default function App() {
           </div>
         )}
 
-        {page === 'diary' && !selected && (
-          <DiaryView
+        {page === 'profile' && !selected && (
+          <ProfileView
+            auth={auth}
             diary={diary}
-            onOpenTitle={item => handleSelect(item, 'diary')}
+            onOpenAccount={() => setShowAccount(true)}
+            onOpenTitle={item => handleSelect(item, 'profile')}
             onEdit={entry => setLogging({ item: entry, entry })}
           />
         )}
@@ -477,7 +472,7 @@ export default function App() {
         {selected && (
           <div className="detail-view">
             <button className="back-btn" onClick={handleBack}>
-              {page === 'watchlist' ? '← Back to watchlist' : page === 'diary' ? '← Back to diary' : '← Back to results'}
+              {page === 'watchlist' ? '← Back to watchlist' : page === 'profile' ? '← Back to profile' : '← Back to results'}
             </button>
 
             <div className="detail-header">

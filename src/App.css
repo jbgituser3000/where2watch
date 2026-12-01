@@ -796,10 +796,7 @@ html, body {
 .account-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .account-email { color: #fff; word-break: break-all; }
 .nav-btn.account { max-width: 180px; }
-.nav-btn.account .account-initial {
-  width: 22px; height: 22px; border-radius: 50%; background: #4a3a88; color: #fff;
-  display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 800;
-}
+
 
 /* ─────────────────────────────────────
    DIARY: ratings + logs
@@ -944,4 +941,40 @@ button.diary-name:hover { color: #fff; text-decoration: underline; }
   .dist { margin-left: 0; }
   .diary-stats { gap: 18px; }
   .nav-buttons { flex-wrap: wrap; justify-content: flex-end; }
+}
+
+/* ─────────────────────────────────────
+   PROFILE
+───────────────────────────────────── */
+.avatar { border-radius: 50%; object-fit: cover; flex-shrink: 0; display: inline-block; }
+.avatar.initial {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #4a3a88; color: #fff; font-weight: 800; line-height: 1;
+}
+.nav-btn.account { padding-top: 7px; padding-bottom: 7px; min-height: 44px; }
+
+.profile-head {
+  display: flex; align-items: center; gap: 22px;
+  padding: 20px; margin-bottom: 26px;
+  background: #0c0c18; border: 1px solid #1a1a30; border-radius: 14px;
+}
+.profile-pic { position: relative; padding: 0; border: none; background: none; border-radius: 50%; cursor: pointer; flex-shrink: 0; }
+.profile-pic .avatar { display: block; box-shadow: 0 0 0 3px #1e1e38; }
+.profile-pic-edit {
+  position: absolute; inset: 0; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(8, 8, 15, 0.6); color: #fff; font-size: 0.85rem; font-weight: 700;
+  opacity: 0; transition: opacity 0.15s;
+}
+.profile-pic:hover .profile-pic-edit, .profile-pic:focus-visible .profile-pic-edit, .profile-pic.busy .profile-pic-edit { opacity: 1; }
+.profile-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.profile-info .section-title { margin-bottom: 0; overflow-wrap: anywhere; }
+.profile-info .hint { max-width: 520px; line-height: 1.5; }
+.profile-actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 8px; font-size: 0.9rem; }
+.profile-actions .search-btn { padding: 10px 18px; font-size: 0.95rem; }
+.diary-title { font-size: 1.25rem; }
+
+@media (max-width: 500px) {
+  .profile-head { flex-direction: column; text-align: center; }
+  .profile-actions { justify-content: center; }
 }

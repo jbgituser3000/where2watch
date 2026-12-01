@@ -89,7 +89,7 @@ export default function AccountModal({ auth, onClose }) {
             </div>
             <button className="modal-close" onClick={onClose} aria-label="Close">×</button>
           </div>
-          <p className="hint">Your watchlist, diary and streaming services are saved to your account, so they follow you to any device you log in on.</p>
+          <p className="hint">Your watchlist, diary, profile picture and streaming services are saved to your account, so they follow you to any device you log in on.</p>
           <div className="account-actions">
             <button className="nav-btn" onClick={() => switchTo('reset')}>Change password</button>
             <button className="nav-btn" onClick={signOut} disabled={busy}>Log out</button>

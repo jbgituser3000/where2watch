@@ -37,7 +37,7 @@ export default function DiaryView({ diary, onOpenTitle, onEdit }) {
   if (!entries.length) {
     return (
       <div className="watchlist-view">
-        <h2 className="section-title">Your diary</h2>
+        <h2 className="section-title diary-title">Diary</h2>
         <p className="empty-state">Nothing logged yet. Open any movie or show and hit <strong>Log / rate</strong> to rate it out of 10 and add it here.</p>
       </div>
     )
@@ -67,7 +67,7 @@ export default function DiaryView({ diary, onOpenTitle, onEdit }) {
 
   return (
     <div className="watchlist-view diary-view">
-      <h2 className="section-title">Your diary</h2>
+      <h2 className="section-title diary-title">Diary</h2>
 
       <div className="diary-stats">
         <div className="stat"><strong>{titles.size}</strong><span>{titles.size === 1 ? 'title' : 'titles'}</span></div>
