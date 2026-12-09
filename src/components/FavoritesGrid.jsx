@@ -12,36 +12,41 @@ export default function FavoritesGrid({ favorites, onOpenTitle }) {
   return (
     <section className="favorites">
       <h2 className="section-title diary-title">Favorites</h2>
-      <div className="fav-grid">
-        {FAVORITE_SLOTS.map(s => {
-          const fav = favorites.get(s.slot)
-          const img = fav && (fav.poster_path || fav.profile_path)
-          const year = fav?.release_date?.slice(0, 4)
-          return (
-            <div key={s.slot} className={`fav-card${fav ? '' : ' empty'}${s.kind === 'person' ? ' person' : ''}`}>
-              <span className="fav-label">{s.label}</span>
-              <button
-                type="button"
-                className="fav-art"
-                onClick={() => (fav?.kind === 'movie' ? onOpenTitle(fav) : setEditing(s.slot))}
-                title={fav ? (fav.title || fav.name) : `Pick your ${s.label.toLowerCase()}`}
-              >
-                {fav
-                  ? (img ? <img src={`${POSTER}${img}`} alt="" loading="lazy" /> : <span className="fav-noimg">{(fav.title || fav.name)[0]}</span>)
-                  : <span className="fav-plus">+</span>}
-              </button>
-              {fav ? (
-                <>
-                  <span className="fav-name">{fav.title || fav.name}{year && <span> {year}</span>}</span>
-                  <button className="link-btn fav-change" onClick={() => setEditing(s.slot)}>Change</button>
-                </>
-              ) : (
-                <button className="link-btn fav-change" onClick={() => setEditing(s.slot)}>Pick one</button>
-              )}
-            </div>
-          )
-        })}
-      </div>
+      {[['movie', 'Films'], ['person', 'People']].map(([kind, heading]) => (
+        <div key={kind} className="fav-group">
+          <h3 className="fav-group-title">{heading}</h3>
+          <div className="fav-grid">
+            {FAVORITE_SLOTS.filter(s => s.kind === kind).map(s => {
+              const fav = favorites.get(s.slot)
+              const img = fav && (fav.poster_path || fav.profile_path)
+              const year = fav?.release_date?.slice(0, 4)
+              return (
+                <div key={s.slot} className={`fav-card${fav ? '' : ' empty'}${s.kind === 'person' ? ' person' : ''}`}>
+                  <span className="fav-label">{s.label}</span>
+                  <button
+                    type="button"
+                    className="fav-art"
+                    onClick={() => (fav?.kind === 'movie' ? onOpenTitle(fav) : setEditing(s.slot))}
+                    title={fav ? (fav.title || fav.name) : `Pick your ${s.label.toLowerCase()}`}
+                  >
+                    {fav
+                      ? (img ? <img src={`${POSTER}${img}`} alt="" loading="lazy" /> : <span className="fav-noimg">{(fav.title || fav.name)[0]}</span>)
+                      : <span className="fav-plus">+</span>}
+                  </button>
+                  {fav ? (
+                    <>
+                      <span className="fav-name">{fav.title || fav.name}{year && <span> {year}</span>}</span>
+                      <button className="link-btn fav-change" onClick={() => setEditing(s.slot)}>Change</button>
+                    </>
+                  ) : (
+                    <button className="link-btn fav-change" onClick={() => setEditing(s.slot)}>Pick one</button>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      ))}
 
       {def && (
         <FavoritePicker

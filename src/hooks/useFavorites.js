@@ -3,6 +3,8 @@ import useStoredState from './useStoredState'
 // Profile favorites: one pick per slot, a bit like Letterboxd's top four.
 // kind 'movie' slots hold a film; 'person' slots hold a director/actor/actress.
 export const FAVORITE_SLOTS = [
+  { slot: 'alltime', label: 'All-time favorite', kind: 'movie' },
+  { slot: 'childhood', label: 'Childhood favorite', kind: 'movie' },
   { slot: 'foreign', label: 'Favorite foreign film', kind: 'movie' },
   { slot: 'animated', label: 'Favorite animated film', kind: 'movie', genre: 16 },
   { slot: 'comfort', label: 'Comfort movie', kind: 'movie' },
