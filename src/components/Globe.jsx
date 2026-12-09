@@ -102,7 +102,12 @@ export default function Globe({ freeCountries = [], subCountries = [] }) {
     // FOV=50, z=3.2 → visible half-height at globe center = tan(25°)*3.2 = 1.49
     // This comfortably fits the outer atmosphere at r=1.18 with room to spare
     const camera = new THREE.PerspectiveCamera(50, W / H, 0.1, 100)
-    camera.position.z = 3.2
+    // On narrow (portrait) screens, back the camera off so the globe + halo fit the width too
+    const fit = aspect => {
+      const halfH = Math.tan(THREE.MathUtils.degToRad(25)) // visible half-height per unit distance
+      camera.position.z = Math.max(3.2, 1.22 / (halfH * Math.min(1, aspect)))
+    }
+    fit(W / H)
 
     // No ambient — city lights via emissiveMap are the sole light source
     scene.add(new THREE.AmbientLight(0xffffff, 0.0))
@@ -175,6 +180,7 @@ export default function Globe({ freeCountries = [], subCountries = [] }) {
       const w = mount.clientWidth
       const h = mount.clientHeight
       camera.aspect = w / h
+      fit(w / h)
       camera.updateProjectionMatrix()
       renderer.setSize(w, h)
     }
