@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
+import { drawCrop } from '../avatar'
 
 const VIEW = 280 // preview size, CSS px
 const MAX_ZOOM = 5
+const MIN_ZOOM = 0.3 // below 1 the photo shrinks inside the frame, with a dark border
 
 // Position a photo inside the round frame: drag to move, slider / scroll / pinch to zoom.
 // Calls onSave({ sx, sy, side }) with the square to keep, in the photo's own pixels.
@@ -33,9 +35,14 @@ export default function AvatarCropper({ file, onSave, onClose, busy }) {
 
   const base = img ? Math.min(img.width, img.height) : 1
   const side = base / zoom // source px visible across the frame
+  // keep the frame filled when zoomed in; keep the photo fully inside the frame when zoomed out
   const clamp = (c, z = zoom) => {
     const half = base / z / 2
-    return { x: Math.min(img.width - half, Math.max(half, c.x)), y: Math.min(img.height - half, Math.max(half, c.y)) }
+    const axis = (v, len) => {
+      const lo = Math.min(half, len - half), hi = Math.max(half, len - half)
+      return Math.min(hi, Math.max(lo, v))
+    }
+    return { x: axis(c.x, img.width), y: axis(c.y, img.height) }
   }
 
   // draw the preview
@@ -48,11 +55,11 @@ export default function AvatarCropper({ file, onSave, onClose, busy }) {
     ctx.fillStyle = '#0c0c18'
     ctx.fillRect(0, 0, canvas.width, canvas.height)
     ctx.imageSmoothingQuality = 'high'
-    ctx.drawImage(img, center.x - side / 2, center.y - side / 2, side, side, 0, 0, canvas.width, canvas.height)
+    drawCrop(ctx, img, center.x - side / 2, center.y - side / 2, side, canvas.width)
   }, [img, center, side])
 
   function setZoomAt(z) {
-    const next = Math.min(MAX_ZOOM, Math.max(1, z))
+    const next = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z))
     setZoom(next)
     setCenter(c => (c && img ? clamp(c, next) : c))
   }
@@ -128,7 +135,7 @@ export default function AvatarCropper({ file, onSave, onClose, busy }) {
             </div>
             <div className="cropper-zoom">
               <span aria-hidden="true">−</span>
-              <input type="range" min="1" max={MAX_ZOOM} step="0.01" value={zoom} onChange={e => setZoomAt(Number(e.target.value))} aria-label="Zoom" />
+              <input type="range" min={MIN_ZOOM} max={MAX_ZOOM} step="0.01" value={zoom} onChange={e => setZoomAt(Number(e.target.value))} aria-label="Zoom" />
               <span aria-hidden="true">+</span>
             </div>
             <p className="hint cropper-hint">Drag to move. Use the slider or scroll to zoom.</p>

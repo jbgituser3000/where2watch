@@ -3,6 +3,17 @@ import { syncProfileAvatar } from './social'
 
 const SIZE = 256 // stored square, px
 
+// Draw the square (sx, sy, side) of img onto a size×size canvas. The square may reach past the
+// photo's edges when zoomed out; only the overlapping part is drawn (Safari mishandles
+// out-of-bounds source rects), and the rest keeps the background fill.
+export function drawCrop(ctx, img, sx, sy, side, size) {
+  const k = size / side
+  const x0 = Math.max(0, sx), y0 = Math.max(0, sy)
+  const x1 = Math.min(img.width, sx + side), y1 = Math.min(img.height, sy + side)
+  if (x1 <= x0 || y1 <= y0) return
+  ctx.drawImage(img, x0, y0, x1 - x0, y1 - y0, (x0 - sx) * k, (y0 - sy) * k, (x1 - x0) * k, (y1 - y0) * k)
+}
+
 // Crop a square (sx, sy, side in source pixels; centered if omitted) to a 256×256 JPEG (~20 KB)
 async function squareJpeg(file, crop) {
   const bitmap = await createImageBitmap(file)
@@ -15,7 +26,7 @@ async function squareJpeg(file, crop) {
   ctx.fillStyle = '#0c0c18' // transparent PNGs get the site background, not black
   ctx.fillRect(0, 0, SIZE, SIZE)
   ctx.imageSmoothingQuality = 'high'
-  ctx.drawImage(bitmap, sx, sy, side, side, 0, 0, SIZE, SIZE)
+  drawCrop(ctx, bitmap, sx, sy, side, SIZE)
   bitmap.close?.()
   return new Promise((resolve, reject) => canvas.toBlob(b => (b ? resolve(b) : reject(new Error('Could not read that image.'))), 'image/jpeg', 0.86))
 }
