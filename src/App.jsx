@@ -12,6 +12,7 @@ import useMyServices from './hooks/useMyServices'
 import useAlerts from './hooks/useAlerts'
 import useTitleDetails from './hooks/useTitleDetails'
 import useDiary from './hooks/useDiary'
+import useFavorites from './hooks/useFavorites'
 import LogModal from './components/LogModal'
 import { RatingPill } from './components/DiaryView'
 import ProfileView, { Avatar } from './components/ProfileView'
@@ -146,6 +147,7 @@ export default function App() {
   useEffect(() => { if (auth.recovering) setShowAccount(true) }, [auth.recovering])
   const watchlist = useWatchlist()
   const diary = useDiary()
+  const favorites = useFavorites()
   const [logging, setLogging] = useState(null) // { item, entry? } while the log/rate form is open
   const myServices = useMyServices()
   const alerts = useAlerts(watchlist.items, myServices.keys)
@@ -458,6 +460,7 @@ export default function App() {
           <ProfileView
             auth={auth}
             diary={diary}
+            favorites={favorites}
             onOpenAccount={() => setShowAccount(true)}
             onOpenTitle={item => handleSelect(item, 'profile')}
             onEdit={entry => setLogging({ item: entry, entry })}

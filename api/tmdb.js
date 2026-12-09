@@ -6,7 +6,7 @@
 const TMDB = 'https://api.themoviedb.org/3'
 
 const ALLOWED = [
-  /^search\/multi$/,
+  /^search\/(multi|movie|person)$/,
   /^(movie|tv)\/\d{1,9}$/,
   /^(movie|tv)\/\d{1,9}\/watch\/providers$/,
   /^watch\/providers\/(movie|tv)$/,
@@ -40,7 +40,7 @@ export default async function handler(req, res) {
     const v = url.searchParams.get(k)
     if (v != null) out.set(k, clean(v))
   }
-  if (path === 'search/multi') out.set('include_adult', 'false')
+  if (path.startsWith('search/')) out.set('include_adult', 'false')
 
   try {
     const upstream = await fetch(`${TMDB}/${path}?${out}`, {
@@ -52,7 +52,7 @@ export default async function handler(req, res) {
     res.setHeader('X-Content-Type-Options', 'nosniff')
     // Let Vercel's edge cache successful lookups so repeat searches don't hit TMDB
     res.setHeader('Cache-Control', upstream.ok
-      ? (path === 'search/multi' ? 'public, s-maxage=600, stale-while-revalidate=3600' : 'public, s-maxage=3600, stale-while-revalidate=86400')
+      ? (path.startsWith('search/') ? 'public, s-maxage=600, stale-while-revalidate=3600' : 'public, s-maxage=3600, stale-while-revalidate=86400')
       : 'no-store')
     res.end(body)
   } catch {

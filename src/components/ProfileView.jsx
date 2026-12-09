@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { setAvatar, removeAvatar, avatarUrl } from '../avatar'
 import DiaryView from './DiaryView'
+import FavoritesGrid from './FavoritesGrid'
 
 export function Avatar({ user, size = 22, className = '' }) {
   const url = avatarUrl(user)
@@ -11,7 +12,7 @@ export function Avatar({ user, size = 22, className = '' }) {
 }
 
 // Profile: picture + account, with the viewer's diary below
-export default function ProfileView({ auth, diary, onOpenAccount, onOpenTitle, onEdit }) {
+export default function ProfileView({ auth, diary, favorites, onOpenAccount, onOpenTitle, onEdit }) {
   const fileRef = useRef(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
@@ -76,6 +77,8 @@ export default function ProfileView({ auth, diary, onOpenAccount, onOpenTitle, o
           </>
         )}
       </div>
+
+      <FavoritesGrid favorites={favorites} onOpenTitle={onOpenTitle} />
 
       <DiaryView diary={diary} onOpenTitle={onOpenTitle} onEdit={onEdit} />
     </div>

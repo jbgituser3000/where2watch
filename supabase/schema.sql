@@ -18,6 +18,11 @@ alter table public.user_data add constraint diary_is_array check (jsonb_typeof(d
 alter table public.user_data drop constraint if exists size_limit;
 alter table public.user_data add constraint size_limit check (pg_column_size(watchlist) + pg_column_size(services) + pg_column_size(diary) < 2000000);
 
+-- 2026-12-08: profile favorites (foreign film, animated film, director, comfort movie, etc.)
+alter table public.user_data add column if not exists favorites jsonb not null default '[]'::jsonb;
+alter table public.user_data drop constraint if exists favorites_is_array;
+alter table public.user_data add constraint favorites_is_array check (jsonb_typeof(favorites) = 'array');
+
 alter table public.user_data enable row level security;
 
 drop policy if exists "read own data"   on public.user_data;

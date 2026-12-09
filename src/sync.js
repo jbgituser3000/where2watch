@@ -5,6 +5,7 @@ const SYNCED = {
   'where2watch:watchlist': 'watchlist',
   'where2watch:services': 'services',
   'where2watch:diary': 'diary',
+  'where2watch:favorites': 'favorites',
 }
 export const STORAGE_EVENT = 'where2watch:synced'
 
@@ -13,6 +14,7 @@ const MERGE = {
   watchlist: watchKey,
   services: s => s.key,
   diary: e => e.entryId,
+  favorites: f => f.slot,
 }
 
 let userId = null

@@ -1,0 +1,57 @@
+import { useState } from 'react'
+import { FAVORITE_SLOTS } from '../hooks/useFavorites'
+import FavoritePicker from './FavoritePicker'
+
+const POSTER = 'https://image.tmdb.org/t/p/w185'
+
+// The profile's favorites: films and people, one per category
+export default function FavoritesGrid({ favorites, onOpenTitle }) {
+  const [editing, setEditing] = useState(null)
+  const def = FAVORITE_SLOTS.find(s => s.slot === editing)
+
+  return (
+    <section className="favorites">
+      <h2 className="section-title diary-title">Favorites</h2>
+      <div className="fav-grid">
+        {FAVORITE_SLOTS.map(s => {
+          const fav = favorites.get(s.slot)
+          const img = fav && (fav.poster_path || fav.profile_path)
+          const year = fav?.release_date?.slice(0, 4)
+          return (
+            <div key={s.slot} className={`fav-card${fav ? '' : ' empty'}${s.kind === 'person' ? ' person' : ''}`}>
+              <span className="fav-label">{s.label}</span>
+              <button
+                type="button"
+                className="fav-art"
+                onClick={() => (fav?.kind === 'movie' ? onOpenTitle(fav) : setEditing(s.slot))}
+                title={fav ? (fav.title || fav.name) : `Pick your ${s.label.toLowerCase()}`}
+              >
+                {fav
+                  ? (img ? <img src={`${POSTER}${img}`} alt="" loading="lazy" /> : <span className="fav-noimg">{(fav.title || fav.name)[0]}</span>)
+                  : <span className="fav-plus">+</span>}
+              </button>
+              {fav ? (
+                <>
+                  <span className="fav-name">{fav.title || fav.name}{year && <span> {year}</span>}</span>
+                  <button className="link-btn fav-change" onClick={() => setEditing(s.slot)}>Change</button>
+                </>
+              ) : (
+                <button className="link-btn fav-change" onClick={() => setEditing(s.slot)}>Pick one</button>
+              )}
+            </div>
+          )
+        })}
+      </div>
+
+      {def && (
+        <FavoritePicker
+          def={def}
+          current={favorites.get(def.slot)}
+          onPick={pick => favorites.set(def.slot, pick)}
+          onClear={() => favorites.clear(def.slot)}
+          onClose={() => setEditing(null)}
+        />
+      )}
+    </section>
+  )
+}

@@ -48,3 +48,17 @@ export async function getDetails(id, mediaType) {
     rating: d.vote_count ? d.vote_average : null,
   }
 }
+
+// Search films only (for profile favorites)
+export async function searchMovies(query) {
+  const res = await tmdb('search/movie', { query })
+  const data = await res.json()
+  return data.results || []
+}
+
+// Search people (directors, actors) for profile favorites
+export async function searchPeople(query) {
+  const res = await tmdb('search/person', { query })
+  const data = await res.json()
+  return data.results || []
+}
