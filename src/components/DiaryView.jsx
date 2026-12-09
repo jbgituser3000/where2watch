@@ -16,13 +16,14 @@ export function RatingPill({ rating, size }) {
 }
 
 function Distribution({ ratings }) {
-  const bins = Array.from({ length: 10 }, (_, i) => ratings.filter(r => Math.min(9, Math.floor(r)) === i).length)
+  // 0–10: each column is one whole number (9 = 9.0–9.9), and a perfect 10 gets its own
+  const bins = Array.from({ length: 11 }, (_, i) => ratings.filter(r => Math.floor(r) === i).length)
   const max = Math.max(1, ...bins)
   return (
     <div className="dist" aria-label="How you rate">
       {bins.map((n, i) => (
-        <div key={i} className="dist-col" title={`${i}–${i === 9 ? '10' : `${i}.9`}: ${n} ${n === 1 ? 'rating' : 'ratings'}`}>
-          <div className="dist-bar" style={{ height: `${(n / max) * 100}%`, '--hue': Math.round(((i + 0.5) / 10) * 130) }} />
+        <div key={i} className="dist-col" title={`${i === 10 ? '10' : `${i}–${i}.9`}: ${n} ${n === 1 ? 'rating' : 'ratings'}`}>
+          <div className="dist-bar" style={{ height: `${(n / max) * 100}%`, '--hue': Math.round((i / 10) * 130) }} />
           <span>{i}</span>
         </div>
       ))}
