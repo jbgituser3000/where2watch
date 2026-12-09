@@ -1,4 +1,5 @@
 import { supabase } from './lib/supabase'
+import { syncProfileAvatar } from './social'
 
 const SIZE = 256 // stored square, px
 
@@ -29,12 +30,14 @@ export async function setAvatar(user, file) {
   const url = `${data.publicUrl}?v=${Date.now()}` // bust caches after a change
   const { error: e2 } = await supabase.auth.updateUser({ data: { avatar_url: url } })
   if (e2) throw e2
+  await syncProfileAvatar(user, url).catch(() => {})
 }
 
 export async function removeAvatar(user) {
   await supabase.storage.from('avatars').remove([`${user.id}/avatar.jpg`])
   const { error } = await supabase.auth.updateUser({ data: { avatar_url: null } })
   if (error) throw error
+  await syncProfileAvatar(user, null).catch(() => {})
 }
 
 // Only show images from our own storage (metadata is user-editable)

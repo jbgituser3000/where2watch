@@ -30,7 +30,7 @@ function Distribution({ ratings }) {
   )
 }
 
-export default function DiaryView({ diary, onOpenTitle, onEdit }) {
+export default function DiaryView({ diary, onOpenTitle, onEdit, emptyText }) {
   const [view, setView] = useState('diary') // 'diary' | 'ratings'
   const entries = [...diary.entries].sort((a, b) => b.watched.localeCompare(a.watched) || b.created.localeCompare(a.created))
 
@@ -38,7 +38,7 @@ export default function DiaryView({ diary, onOpenTitle, onEdit }) {
     return (
       <div className="watchlist-view">
         <h2 className="section-title diary-title">Diary</h2>
-        <p className="empty-state">Nothing logged yet. Open any movie or show and hit <strong>Log / rate</strong> to rate it out of 10 and add it here.</p>
+        <p className="empty-state">{emptyText || <>Nothing logged yet. Open any movie or show and hit <strong>Log / rate</strong> to rate it out of 10 and add it here.</>}</p>
       </div>
     )
   }
@@ -103,7 +103,7 @@ export default function DiaryView({ diary, onOpenTitle, onEdit }) {
                   </div>
                   {e.review && <p className="diary-review">{e.review}</p>}
                 </div>
-                <button className="link-btn diary-edit" onClick={() => onEdit(e)}>Edit</button>
+                {onEdit && <button className="link-btn diary-edit" onClick={() => onEdit(e)}>Edit</button>}
               </div>
             ))}
           </section>

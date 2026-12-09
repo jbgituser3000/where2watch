@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { setAvatar, removeAvatar, avatarUrl } from '../avatar'
 import DiaryView from './DiaryView'
 import FavoritesGrid from './FavoritesGrid'
+import ShareSettings from './ShareSettings'
 
 export function Avatar({ user, size = 22, className = '' }) {
   const url = avatarUrl(user)
@@ -12,10 +13,11 @@ export function Avatar({ user, size = 22, className = '' }) {
 }
 
 // Profile: picture + account, with the viewer's diary below
-export default function ProfileView({ auth, diary, favorites, onOpenAccount, onOpenTitle, onEdit }) {
+export default function ProfileView({ auth, diary, favorites, onOpenAccount, onOpenUser, onOpenTitle, onEdit }) {
   const fileRef = useRef(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
+  const [myProfile, setMyProfile] = useState(null)
   const user = auth.user
 
   async function pick(e) {
@@ -52,8 +54,8 @@ export default function ProfileView({ auth, diary, favorites, onOpenAccount, onO
             </button>
             <input ref={fileRef} type="file" accept="image/*" hidden onChange={pick} />
             <div className="profile-info">
-              <h2 className="section-title">{user.email.split('@')[0]}</h2>
-              <p className="hint">{user.email}</p>
+              <h2 className="section-title">{myProfile?.username ? `@${myProfile.username}` : user.email.split('@')[0]}</h2>
+              <p className="hint">{user.email}{myProfile?.is_public && <> · {myProfile.show_email ? 'shown publicly' : 'hidden from others'}</>}</p>
               <div className="profile-actions">
                 <button className="link-btn" onClick={() => fileRef.current?.click()} disabled={busy}>
                   {avatarUrl(user) ? 'Change picture' : 'Add a profile picture'}
@@ -77,6 +79,8 @@ export default function ProfileView({ auth, diary, favorites, onOpenAccount, onO
           </>
         )}
       </div>
+
+      {user && <ShareSettings user={user} onOpenUser={onOpenUser} onChange={setMyProfile} />}
 
       <FavoritesGrid favorites={favorites} onOpenTitle={onOpenTitle} />
 

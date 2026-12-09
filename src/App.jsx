@@ -16,6 +16,8 @@ import useFavorites from './hooks/useFavorites'
 import LogModal from './components/LogModal'
 import { RatingPill } from './components/DiaryView'
 import ProfileView, { Avatar } from './components/ProfileView'
+import UserProfileView from './components/UserProfileView'
+import FriendsView from './components/FriendsView'
 import { streamingServices } from './services'
 import { criterionFor } from './criterion'
 import './App.css'
@@ -23,6 +25,10 @@ import './App.css'
 const IMAGE_BASE = 'https://image.tmdb.org/t/p/w200'
 const THUMB_BASE = 'https://image.tmdb.org/t/p/w92'
 const LOGO_BASE = 'https://image.tmdb.org/t/p/w45'
+
+// /u/<username> opens that person's public profile
+const userFromPath = () => (window.location.pathname.match(/^\/u\/([a-z0-9_]{3,20})\/?$/i)?.[1] || '').toLowerCase() || null
+const BACK_PAGES = ['watchlist', 'profile', 'user', 'friends']
 
 function getCountryName(code) {
   try {
@@ -139,7 +145,8 @@ export default function App() {
   const [searching, setSearching] = useState(false)
   const [loadingProviders, setLoadingProviders] = useState(false)
   const [error, setError] = useState(null)
-  const [page, setPage] = useState('landing') // 'landing' | 'results' | 'watchlist' | 'profile'
+  const [viewUser, setViewUser] = useState(userFromPath) // username shown on the 'user' page
+  const [page, setPage] = useState(() => (userFromPath() ? 'user' : 'landing')) // 'landing' | 'results' | 'watchlist' | 'profile' | 'user' | 'friends'
   const [showPicker, setShowPicker] = useState(false)
   const [showAccount, setShowAccount] = useState(false)
   const auth = useAuth()
@@ -154,6 +161,31 @@ export default function App() {
   const titleDetails = useTitleDetails(watchlist.items)
   const [filters, setFilters] = useState(NO_FILTERS)
   const filtered = watchlist.items.filter(i => matches(i, filters, titleDetails.get(i), alerts.mineFor))
+
+  // keep the address bar in step: /u/<name> on someone's profile, / everywhere else
+  useEffect(() => {
+    const want = page === 'user' && viewUser ? `/u/${viewUser}` : '/'
+    if (window.location.pathname !== want) window.history.pushState(null, '', want)
+  }, [page, viewUser])
+  useEffect(() => {
+    const onPop = () => {
+      const u = userFromPath()
+      setSelected(null)
+      setProviders(null)
+      if (u) { setViewUser(u); setPage('user') } else setPage(p => (p === 'user' ? 'landing' : p))
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+
+  function openUser(username) {
+    setViewUser(username)
+    setPage('user')
+    setSelected(null)
+    setProviders(null)
+    setError(null)
+    window.scrollTo(0, 0)
+  }
 
   // Debounced autocomplete
   useEffect(() => {
@@ -185,9 +217,9 @@ export default function App() {
     setSearching(false)
   }
 
-  // from = 'watchlist' or 'profile' keeps that page as the one to go back to
-  async function handleSelect(item, from = page === 'watchlist' || page === 'profile' ? page : 'results') {
-    if (from === 'watchlist' || from === 'profile') {
+  // from = 'watchlist', 'profile', 'user' or 'friends' keeps that page as the one to go back to
+  async function handleSelect(item, from = BACK_PAGES.includes(page) ? page : 'results') {
+    if (BACK_PAGES.includes(from)) {
       setPage(from)
     } else {
       setQuery(item.title || item.name) // fill the search bar with the selected title
@@ -339,6 +371,11 @@ export default function App() {
           <span className="nav-count">{watchlist.items.length}</span>
         )}
       </button>
+      {auth.user && (
+        <button className={`nav-btn${page === 'friends' ? ' active' : ''}`} onClick={() => togglePage('friends')}>
+          {page === 'friends' ? '← Back' : 'Friends'}
+        </button>
+      )}
       <button
         className={`nav-btn account${page === 'profile' ? ' active' : ''}`}
         onClick={() => togglePage('profile')}
@@ -461,9 +498,32 @@ export default function App() {
             auth={auth}
             diary={diary}
             favorites={favorites}
+            onOpenUser={openUser}
             onOpenAccount={() => setShowAccount(true)}
             onOpenTitle={item => handleSelect(item, 'profile')}
             onEdit={entry => setLogging({ item: entry, entry })}
+          />
+        )}
+
+        {page === 'user' && !selected && viewUser && (
+          <UserProfileView
+            key={viewUser}
+            username={viewUser}
+            auth={auth}
+            diary={diary}
+            favorites={favorites}
+            onOpenTitle={item => handleSelect(item, 'user')}
+            onOpenAccount={() => setShowAccount(true)}
+            onEditOwn={() => togglePage('profile')}
+          />
+        )}
+
+        {page === 'friends' && !selected && (
+          <FriendsView
+            auth={auth}
+            onOpenUser={openUser}
+            onOpenTitle={item => handleSelect(item, 'friends')}
+            onOpenAccount={() => setShowAccount(true)}
           />
         )}
 
@@ -475,7 +535,7 @@ export default function App() {
         {selected && (
           <div className="detail-view">
             <button className="back-btn" onClick={handleBack}>
-              {page === 'watchlist' ? '← Back to watchlist' : page === 'profile' ? '← Back to profile' : '← Back to results'}
+              {page === 'watchlist' ? '← Back to watchlist' : page === 'profile' ? '← Back to profile' : page === 'user' ? `← Back to @${viewUser}` : page === 'friends' ? '← Back to friends' : '← Back to results'}
             </button>
 
             <div className="detail-header">
