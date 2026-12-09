@@ -50,8 +50,9 @@ export async function getDetails(id, mediaType) {
 }
 
 // Search films only (for profile favorites)
-export async function searchMovies(query) {
-  const res = await tmdb('search/movie', { query })
+export async function searchMovies(query, year) {
+  const res = await tmdb('search/movie', year ? { query, year } : { query })
+  if (!res.ok) throw new Error(`TMDB ${res.status}`)
   const data = await res.json()
   return data.results || []
 }

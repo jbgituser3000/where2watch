@@ -13,7 +13,7 @@ const ALLOWED = [
 ]
 
 // Query params we pass through (everything else is dropped)
-const PARAMS = { query: s => s.slice(0, 200), language: s => (/^[a-z]{2}(-[A-Z]{2})?$/.test(s) ? s : 'en-US'), page: s => String(Math.min(50, Math.max(1, parseInt(s, 10) || 1))) }
+const PARAMS = { query: s => s.slice(0, 200), language: s => (/^[a-z]{2}(-[A-Z]{2})?$/.test(s) ? s : 'en-US'), page: s => String(Math.min(50, Math.max(1, parseInt(s, 10) || 1))), year: s => (/^\d{4}$/.test(s) ? s : null) }
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -38,7 +38,8 @@ export default async function handler(req, res) {
   const out = new URLSearchParams()
   for (const [k, clean] of Object.entries(PARAMS)) {
     const v = url.searchParams.get(k)
-    if (v != null) out.set(k, clean(v))
+    const c = v == null ? null : clean(v)
+    if (c != null) out.set(k, c)
   }
   if (path.startsWith('search/')) out.set('include_adult', 'false')
 

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { setAvatar, removeAvatar, avatarUrl, checkImage } from '../avatar'
 import AvatarCropper from './AvatarCropper'
+import LetterboxdImport from './LetterboxdImport'
 import DiaryView from './DiaryView'
 import FavoritesGrid from './FavoritesGrid'
 import ShareSettings from './ShareSettings'
@@ -14,11 +15,12 @@ export function Avatar({ user, size = 22, className = '' }) {
 }
 
 // Profile: picture + account, with the viewer's diary below
-export default function ProfileView({ auth, diary, favorites, onOpenAccount, onOpenUser, onOpenTitle, onEdit }) {
+export default function ProfileView({ auth, diary, favorites, watchlist, onOpenAccount, onOpenUser, onOpenTitle, onEdit }) {
   const fileRef = useRef(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
   const [myProfile, setMyProfile] = useState(null)
+  const [importing, setImporting] = useState(false)
   const [cropping, setCropping] = useState(null) // the picked file, while positioning it
   const user = auth.user
 
@@ -71,6 +73,7 @@ export default function ProfileView({ auth, diary, favorites, onOpenAccount, onO
                 </button>
                 {avatarUrl(user) && <button className="link-btn" onClick={remove} disabled={busy}>Remove</button>}
                 <button className="link-btn" onClick={onOpenAccount}>Account settings</button>
+                <button className="link-btn" onClick={() => setImporting(true)}>Import from Letterboxd</button>
               </div>
               {error && <p className="error account-msg">{error}</p>}
             </div>
@@ -83,11 +86,14 @@ export default function ProfileView({ auth, diary, favorites, onOpenAccount, onO
               <p className="hint">Your diary is saved on this device. Log in to add a profile picture and keep your diary and watchlist on every device.</p>
               <div className="profile-actions">
                 <button className="search-btn" onClick={onOpenAccount}>Log in or sign up</button>
+                <button className="link-btn" onClick={() => setImporting(true)}>Import from Letterboxd</button>
               </div>
             </div>
           </>
         )}
       </div>
+
+      {importing && <LetterboxdImport diary={diary} watchlist={watchlist} favorites={favorites} onOpenTitle={onOpenTitle} onClose={() => setImporting(false)} />}
 
       {user && <ShareSettings user={user} onOpenUser={onOpenUser} onChange={setMyProfile} />}
 

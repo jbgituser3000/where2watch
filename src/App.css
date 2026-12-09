@@ -1074,3 +1074,28 @@ button.diary-name:hover { color: #fff; text-decoration: underline; }
 .cropper-zoom { display: flex; align-items: center; gap: 10px; color: #8a8aa8; font-size: 1.1rem; }
 .cropper-zoom input { flex: 1; accent-color: #7c6cf0; }
 .cropper-hint { text-align: center; margin: 8px 0 14px; }
+
+/* Letterboxd import */
+.import-modal { max-width: 560px; max-height: 90vh; overflow-y: auto; }
+.import-steps { color: #b0b0c8; line-height: 1.7; padding-left: 20px; margin: 14px 0; font-size: 0.95rem; }
+.import-steps a { color: #c0b8ff; }
+.import-drop { border: 2px dashed #2e2e55; border-radius: 12px; padding: 34px 20px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; cursor: pointer; color: #e0e0f0; transition: border-color 0.15s, background 0.15s; }
+.import-drop:hover, .import-drop.over { border-color: #7c6cf0; background: #7c6cf011; }
+.import-note { margin-top: 14px; line-height: 1.5; }
+.import-progress { margin: 22px 0 10px; color: #b0b0c8; }
+.import-progress .bar { height: 8px; border-radius: 4px; background: #1a1a30; overflow: hidden; margin: 10px 0; }
+.import-progress .bar div { height: 100%; background: linear-gradient(90deg, #7c6cf0, #3ecf8e); transition: width 0.2s; }
+.import-summary { color: #b0b0c8; margin: 14px 0; line-height: 1.5; }
+.import-summary strong { color: #fff; }
+.import-options { display: flex; flex-direction: column; gap: 2px; margin-bottom: 18px; }
+.import-favs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+.import-fav { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.import-fav img, .import-fav .suggestion-no-img { width: 100%; height: auto; aspect-ratio: 2 / 3; border-radius: 5px; object-fit: cover; }
+.import-fav select { background: #0a0a14; color: #e0e0f0; border: 1px solid #2a2a48; border-radius: 6px; padding: 5px; font-size: 0.78rem; width: 100%; }
+.import-unmatched { max-height: 180px; overflow-y: auto; border: 1px solid #1a1a30; border-radius: 8px; margin-bottom: 16px; }
+.unmatched-row { display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px; border-bottom: 1px solid #12121f; color: #e0e0f0; font-size: 0.9rem; }
+.unmatched-row:last-child { border-bottom: none; }
+.free-now { background: #0f1f18; border: 1px solid #1f4a36; border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; }
+.free-now h3 { color: #e0f5ea; font-size: 1rem; margin: 0 0 10px; }
+.free-now .hint { margin: 12px 0 8px; }
+@media (max-width: 600px) { .import-favs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -5,8 +5,8 @@ const THUMB = 'https://image.tmdb.org/t/p/w92'
 
 // Search box for one favorites slot. Results that fit the slot (animation for
 // "animated", directors for "director", etc.) are listed first, but nothing is hidden.
-export default function FavoritePicker({ def, current, onPick, onClear, onClose }) {
-  const [query, setQuery] = useState('')
+export default function FavoritePicker({ def, current, onPick, onClear, onClose, initialQuery = '' }) {
+  const [query, setQuery] = useState(initialQuery)
   const [results, setResults] = useState([])
   const [loading, setLoading] = useState(false)
 

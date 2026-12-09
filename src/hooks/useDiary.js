@@ -52,5 +52,13 @@ export default function useDiary() {
 
   const remove = entryId => setEntries(prev => prev.filter(e => e.entryId !== entryId))
 
-  return { entries, forTitle, ratingFor, save, remove, today }
+  // bulk add (Letterboxd import); entries already present (same entryId) are skipped
+  function importEntries(list) {
+    const have = new Set(entries.map(e => e.entryId))
+    const fresh = list.filter(e => !have.has(e.entryId))
+    if (fresh.length) setEntries(prev => { const ids = new Set(prev.map(e => e.entryId)); return [...fresh.filter(f => !ids.has(f.entryId)), ...prev] })
+    return fresh.length
+  }
+
+  return { entries, forTitle, ratingFor, save, remove, today, importEntries }
 }

@@ -498,6 +498,7 @@ export default function App() {
             auth={auth}
             diary={diary}
             favorites={favorites}
+            watchlist={watchlist}
             onOpenUser={openUser}
             onOpenAccount={() => setShowAccount(true)}
             onOpenTitle={item => handleSelect(item, 'profile')}

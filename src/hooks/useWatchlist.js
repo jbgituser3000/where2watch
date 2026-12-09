@@ -20,5 +20,14 @@ export default function useWatchlist() {
     }
   }
 
-  return { items, has, toggle }
+  // bulk add (Letterboxd import), skipping titles already saved
+  function addMany(list) {
+    const have = new Set(items.map(keyOf))
+    const fresh = []
+    for (const i of list) if (!have.has(keyOf(i))) { have.add(keyOf(i)); fresh.push(i) }
+    if (fresh.length) setItems(prev => [...prev, ...fresh])
+    return fresh.length
+  }
+
+  return { items, has, toggle, addMany }
 }
