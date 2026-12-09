@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
-import { setAvatar, removeAvatar, avatarUrl } from '../avatar'
+import { setAvatar, removeAvatar, avatarUrl, checkImage } from '../avatar'
+import AvatarCropper from './AvatarCropper'
 import DiaryView from './DiaryView'
 import FavoritesGrid from './FavoritesGrid'
 import ShareSettings from './ShareSettings'
@@ -18,15 +19,22 @@ export default function ProfileView({ auth, diary, favorites, onOpenAccount, onO
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
   const [myProfile, setMyProfile] = useState(null)
+  const [cropping, setCropping] = useState(null) // the picked file, while positioning it
   const user = auth.user
 
   async function pick(e) {
     const file = e.target.files?.[0]
     e.target.value = '' // let the same file be picked again
     if (!file) return
+    setError(null)
+    try { checkImage(file) } catch (err) { setError(err.message); return }
+    setCropping(file)
+  }
+
+  async function saveCrop(crop) {
     setBusy(true)
     setError(null)
-    try { await setAvatar(user, file) } catch (err) { setError(err.message || 'Upload failed. Try again.') }
+    try { await setAvatar(user, cropping, crop); setCropping(null) } catch (err) { setError(err.message || 'Upload failed. Try again.'); setCropping(null) }
     setBusy(false)
   }
 
@@ -53,6 +61,7 @@ export default function ProfileView({ auth, diary, favorites, onOpenAccount, onO
               <span className="profile-pic-edit">{busy ? '…' : avatarUrl(user) ? 'Change' : 'Add photo'}</span>
             </button>
             <input ref={fileRef} type="file" accept="image/*" hidden onChange={pick} />
+            {cropping && <AvatarCropper file={cropping} busy={busy} onSave={saveCrop} onClose={() => !busy && setCropping(null)} />}
             <div className="profile-info">
               <h2 className="section-title">{myProfile?.username ? `@${myProfile.username}` : user.email.split('@')[0]}</h2>
               <p className="hint">{user.email}{myProfile?.is_public && <> · {myProfile.show_email ? 'shown publicly' : 'hidden from others'}</>}</p>

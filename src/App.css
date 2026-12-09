@@ -1064,3 +1064,13 @@ button.diary-name:hover { color: #fff; text-decoration: underline; }
 @media (max-width: 600px) {
   .taste-top { flex-direction: column; text-align: center; }
 }
+
+/* profile picture cropper */
+.cropper-modal { max-width: 360px; }
+.cropper-frame { position: relative; margin: 16px auto 14px; border-radius: 8px; overflow: hidden; }
+.cropper-frame canvas { display: block; cursor: grab; touch-action: none; }
+.cropper-frame canvas:active { cursor: grabbing; }
+.cropper-mask { position: absolute; inset: 0; pointer-events: none; border-radius: 50%; box-shadow: 0 0 0 200px rgba(6, 6, 14, 0.62); outline: 2px solid rgba(255, 255, 255, 0.55); outline-offset: -2px; }
+.cropper-zoom { display: flex; align-items: center; gap: 10px; color: #8a8aa8; font-size: 1.1rem; }
+.cropper-zoom input { flex: 1; accent-color: #7c6cf0; }
+.cropper-hint { text-align: center; margin: 8px 0 14px; }
