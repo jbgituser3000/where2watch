@@ -115,9 +115,9 @@ export default function LetterboxdImport({ diary, watchlist, favorites, onOpenTi
         {stage === 'pick' && (
           <>
             <ol className="import-steps">
-              <li>On Letterboxd, go to <strong>Settings → Import & Export</strong> (<a href="https://letterboxd.com/settings/data/" target="_blank" rel="noopener noreferrer">open it</a>).</li>
-              <li>Click <strong>Export your data</strong>. You'll get a ZIP file.</li>
-              <li>Drop that ZIP here. No need to unzip it.</li>
+              <li>Open <a href="https://letterboxd.com/settings/data/" target="_blank" rel="noopener noreferrer"><strong>letterboxd.com → Settings → Data</strong></a> in a browser and sign in. It's on the website, not in the Letterboxd app; on a phone, use Safari or Chrome.</li>
+              <li>Tap <strong>Export your data</strong>. A ZIP file downloads (on iPhone it goes to Files → Downloads).</li>
+              <li>Drop that ZIP here, or tap the box and pick it. No need to unzip it.</li>
             </ol>
             <div
               className={`import-drop${dragging ? ' over' : ''}`}

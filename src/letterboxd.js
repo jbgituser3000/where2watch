@@ -2,7 +2,7 @@ import { unzip } from 'fflate'
 import { searchMovies } from './api/tmdb'
 import { MAX_REVIEW } from './hooks/useDiary'
 
-// Letterboxd import. Their export (Settings → Import & Export → Export your data) is a ZIP of CSVs:
+// Letterboxd import. Their export (letterboxd.com → Settings → Data → Export your data) is a ZIP of CSVs:
 // diary.csv, reviews.csv, ratings.csv, watched.csv, watchlist.csv, likes/films.csv, profile.csv.
 // Everything runs in the browser; the file is never uploaded.
 
@@ -53,7 +53,7 @@ export async function readExport(files) {
       if (name) out[name] = await file.text()
     }
   }
-  if (!Object.keys(out).length) throw new Error('That doesn\'t look like a Letterboxd export. Upload the ZIP from Settings → Import & Export → Export your data.')
+  if (!Object.keys(out).length) throw new Error('That doesn\'t look like a Letterboxd export. Upload the ZIP from letterboxd.com → Settings → Data → Export your data.')
   return out
 }
 
