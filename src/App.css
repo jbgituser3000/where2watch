@@ -1106,10 +1106,32 @@ button.diary-name:hover { color: #fff; text-decoration: underline; }
 @media (max-width: 600px) { .fav-grid.nine { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .fav-card.holiday .fav-label { color: #d9b76a; }
 .fav-label-flake { width: 11px; height: 11px; vertical-align: -1px; margin-right: 4px; color: #cfe3f5; }
-.fav-card.holiday .fav-art { position: relative; border-color: #d9b76a66; box-shadow: inset 0 0 0 1px #ffffff0d, 0 0 14px #cfe3f514; }
-.fav-card.holiday .fav-art:hover { border-color: #d9b76aaa; }
-.fav-card.holiday .fav-art:disabled:hover { border-color: #d9b76a66; }
-.fav-card.holiday.empty .fav-art { border-style: solid; background: linear-gradient(180deg, #141a2a, #0f0f1c); }
+/* 3px ribbon border: crimson → gold → evergreen, with a slow sheen moving through it */
+.fav-card.holiday .fav-art {
+  position: relative;
+  border: 3px solid transparent;
+  border-radius: 9px;
+  padding: 2px;
+  background:
+    linear-gradient(#0a0a12, #0a0a12) padding-box,
+    linear-gradient(120deg, #a3243a, #e6c784 22%, #2f7a58 45%, #e6c784 68%, #a3243a 90%) border-box;
+  background-size: 100% 100%, 200% 200%;
+  box-shadow: 0 0 0 1px #00000066, 0 6px 22px #e6c78414, 0 0 18px #a3243a1a;
+}
+.fav-card.holiday .fav-art img { border-radius: 5px; }
+.fav-card.holiday .fav-art:hover { border-color: transparent; box-shadow: 0 0 0 1px #00000066, 0 8px 26px #e6c78426, 0 0 22px #a3243a2e; }
+.fav-card.holiday .fav-art:disabled:hover { border-color: transparent; }
+.fav-card.holiday.empty .fav-art {
+  border-style: solid;
+  background:
+    linear-gradient(180deg, #151b2c, #0f0f1c) padding-box,
+    linear-gradient(120deg, #a3243a, #e6c784 22%, #2f7a58 45%, #e6c784 68%, #a3243a 90%) border-box;
+  background-size: 100% 100%, 200% 200%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fav-card.holiday .fav-art { animation: holiday-sheen 14s ease-in-out infinite alternate; }
+}
+@keyframes holiday-sheen { from { background-position: 0 0, 0% 50%; } to { background-position: 0 0, 100% 50%; } }
 .fav-card.holiday .fav-plus { color: #8fa6c0; }
 .fav-season-badge {
   position: absolute; top: 6px; right: 6px; z-index: 1;
