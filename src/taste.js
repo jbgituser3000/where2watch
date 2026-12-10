@@ -1,4 +1,5 @@
 // Taste match between two people's diaries + favorites.
+import { isActiveFavorite } from './hooks/useFavorites'
 const key = e => `${e.media_type}:${e.id}`
 
 // latest rating / liked per title, from a diary (newest viewing wins)
@@ -29,10 +30,10 @@ export function tasteMatch(mine, theirs) {
   const overlap = Math.min(a.size, b.size) ? bothSeen.length / Math.min(a.size, b.size) : 0
 
   const favKey = f => (f.kind === 'person' ? `person:${f.id}` : `movie:${f.id}`)
-  const myFavs = new Map((mine.favorites || []).map(f => [favKey(f), f]))
+  const myFavs = new Map((mine.favorites || []).filter(isActiveFavorite).map(f => [favKey(f), f]))
   const sharedFavorites = []
   const seenFav = new Set()
-  for (const f of theirs.favorites || []) {
+  for (const f of (theirs.favorites || []).filter(isActiveFavorite)) {
     const k = favKey(f)
     if (myFavs.has(k) && !seenFav.has(k)) { seenFav.add(k); sharedFavorites.push(f) }
   }

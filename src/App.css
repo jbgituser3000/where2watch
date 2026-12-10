@@ -1099,3 +1099,44 @@ button.diary-name:hover { color: #fff; text-decoration: underline; }
 .free-now h3 { color: #e0f5ea; font-size: 1rem; margin: 0 0 10px; }
 .free-now .hint { margin: 12px 0 8px; }
 @media (max-width: 600px) { .import-favs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* seasonal favorite: holiday movie (Nov 1 – Jan 31) */
+.fav-group-seasonal .fav-group-title { color: #e8c37a; display: flex; align-items: center; gap: 6px; }
+.fav-title-flake { width: 14px; height: 14px; color: #cfe6ff; }
+.fav-card.holiday .fav-label { color: #e8c37a; }
+.fav-card.holiday .fav-art {
+  position: relative;
+  border: 4px solid transparent;
+  border-radius: 9px;
+  background:
+    linear-gradient(#12121f, #12121f) padding-box,
+    repeating-linear-gradient(45deg, #c8102e 0 7px, #f4f4f4 7px 12px, #1b8a43 12px 19px, #f4f4f4 19px 24px) border-box;
+  box-shadow: 0 0 0 1px #e8c37a55, 0 0 18px #c8102e33, 0 0 28px #1b8a4322;
+  overflow: visible;
+}
+.fav-card.holiday.empty .fav-art {
+  border-style: solid;
+  background:
+    radial-gradient(circle at 50% 40%, #1a2440, #0d0d1a 70%) padding-box,
+    repeating-linear-gradient(45deg, #c8102e 0 7px, #f4f4f4 7px 12px, #1b8a43 12px 19px, #f4f4f4 19px 24px) border-box;
+}
+.fav-card.holiday .fav-art img, .fav-card.holiday .fav-noimg { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 4px; }
+.fav-card.holiday .fav-noimg { display: flex; align-items: center; justify-content: center; }
+.fav-card.holiday .fav-art:hover { border-color: transparent; box-shadow: 0 0 0 1px #e8c37a99, 0 0 24px #c8102e55, 0 0 34px #1b8a4344; }
+.fav-card.holiday .fav-art:disabled:hover { border-color: transparent; }
+.fav-card.holiday .fav-plus { color: #cfe6ff; }
+.fav-flake {
+  position: absolute; z-index: 1; width: 26px; height: 26px; color: #fff;
+  background: #0d0d1a; border-radius: 50%; padding: 2px;
+  filter: drop-shadow(0 0 4px #cfe6ffaa);
+  pointer-events: none;
+}
+.fav-flake.tl { top: -14px; left: -14px; }
+.fav-flake.tr { top: -14px; right: -14px; }
+.fav-flake.bl { bottom: -14px; left: -14px; }
+.fav-flake.br { bottom: -14px; right: -14px; }
+@media (prefers-reduced-motion: no-preference) {
+  .fav-flake { animation: fav-flake-spin 9s linear infinite; }
+  .fav-flake.tr, .fav-flake.bl { animation-direction: reverse; }
+}
+@keyframes fav-flake-spin { to { transform: rotate(360deg); } }

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { getProfile, follow, unfollow, profileUrl } from '../social'
 import UserAvatar from './UserAvatar'
 import FavoritesGrid from './FavoritesGrid'
+import { isActiveFavorite } from '../hooks/useFavorites'
 import DiaryView from './DiaryView'
 import TasteMatch from './TasteMatch'
 
@@ -76,7 +77,7 @@ export default function UserProfileView({ username, auth, diary, favorites, onOp
         />
       )}
 
-      {p.favorites.length > 0 && <FavoritesGrid favorites={theirFavs} onOpenTitle={onOpenTitle} readOnly />}
+      {p.favorites.some(isActiveFavorite) && <FavoritesGrid favorites={theirFavs} onOpenTitle={onOpenTitle} readOnly />}
 
       <DiaryView diary={{ entries: p.diary }} onOpenTitle={onOpenTitle} emptyText={`@${p.username} hasn't logged anything yet.`} />
     </div>
