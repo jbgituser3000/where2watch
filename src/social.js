@@ -6,7 +6,7 @@ export const MAX_BIO = 200
 export const profileUrl = username => `${window.location.origin}/u/${username}`
 
 export async function getMyProfile(userId) {
-  const { data, error } = await supabase.from('profiles').select('username, is_public, show_email, bio, avatar_url').eq('user_id', userId).maybeSingle()
+  const { data, error } = await supabase.from('profiles').select('username, is_public, show_email, bio, avatar_url, member_no').eq('user_id', userId).maybeSingle()
   if (error) throw error
   return data
 }
@@ -57,7 +57,7 @@ export async function myFollowing() {
 export async function searchProfiles(q) {
   const clean = q.toLowerCase().replace(/[^a-z0-9_]/g, '')
   if (!clean) return []
-  const { data, error } = await supabase.from('profiles').select('username, avatar_url, bio').eq('is_public', true).ilike('username', `${clean}%`).order('username').limit(10)
+  const { data, error } = await supabase.from('profiles').select('username, avatar_url, bio, member_no').eq('is_public', true).ilike('username', `${clean}%`).order('username').limit(10)
   if (error) throw error
   return data || []
 }

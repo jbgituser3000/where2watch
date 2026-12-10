@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { getProfile, follow, unfollow, profileUrl } from '../social'
 import UserAvatar from './UserAvatar'
 import FavoritesGrid from './FavoritesGrid'
+import MemberBadge from './MemberBadge'
 import { isActiveFavorite } from '../hooks/useFavorites'
 import DiaryView from './DiaryView'
 import TasteMatch from './TasteMatch'
@@ -50,7 +51,7 @@ export default function UserProfileView({ username, auth, diary, favorites, onOp
       <div className="profile-head">
         <UserAvatar url={p.avatar_url} name={p.username} size={96} />
         <div className="profile-info">
-          <h2 className="section-title">@{p.username}</h2>
+          <h2 className="section-title">@{p.username}<MemberBadge no={p.member_no} size="lg" /></h2>
           {p.bio && <p className="user-bio">{p.bio}</p>}
           {p.email && <p className="hint"><a className="link-btn" href={`mailto:${p.email}`}>{p.email}</a></p>}
           <p className="hint">

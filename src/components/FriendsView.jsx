@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import MemberBadge from './MemberBadge'
 import { friendsFeed, myFollowing, searchProfiles } from '../social'
 import UserAvatar from './UserAvatar'
 import { RatingPill } from './DiaryView'
@@ -51,7 +52,7 @@ export default function FriendsView({ auth, onOpenUser, onOpenTitle, onOpenAccou
             {found.map(u => (
               <button key={u.username} className="person-row" onClick={() => onOpenUser(u.username)}>
                 <UserAvatar url={u.avatar_url} name={u.username} size={36} />
-                <span><strong>@{u.username}</strong>{u.bio && <span className="hint"> {u.bio}</span>}</span>
+                <span><strong>@{u.username}</strong><MemberBadge no={u.member_no} />{u.bio && <span className="hint"> {u.bio}</span>}</span>
               </button>
             ))}
           </div>
@@ -66,7 +67,7 @@ export default function FriendsView({ auth, onOpenUser, onOpenTitle, onOpenAccou
             {following.map(u => (
               <button key={u.username} className="following-chip" onClick={() => onOpenUser(u.username)} title={u.bio || `@${u.username}`}>
                 <UserAvatar url={u.avatar_url} name={u.username} size={48} />
-                <span>@{u.username}</span>
+                <span>@{u.username}<MemberBadge no={u.member_no} /></span>
               </button>
             ))}
           </div>
@@ -80,7 +81,7 @@ export default function FriendsView({ auth, onOpenUser, onOpenTitle, onOpenAccou
         {feed?.length === 0 && (
           <p className="empty-state">{following.length ? 'The people you follow haven\'t logged anything yet.' : 'Follow people to see what they\'re watching here. Search above, or open someone\'s profile link.'}</p>
         )}
-        {feed?.map(({ username, avatar_url, entry: e }) => (
+        {feed?.map(({ username, avatar_url, member_no, entry: e }) => (
           <div key={`${username}:${e.entryId}`} className="diary-row feed-row">
             <button className="feed-user" onClick={() => onOpenUser(username)} aria-label={`Open @${username}`}>
               <UserAvatar url={avatar_url} name={username} size={30} />
@@ -90,7 +91,7 @@ export default function FriendsView({ auth, onOpenUser, onOpenTitle, onOpenAccou
             </button>
             <div className="diary-main">
               <p className="feed-line">
-                <button className="link-btn feed-name" onClick={() => onOpenUser(username)}>@{username}</button>
+                <button className="link-btn feed-name" onClick={() => onOpenUser(username)}>@{username}</button><MemberBadge no={member_no} />
                 {' '}{e.rewatch ? 'rewatched' : 'watched'}{' '}
                 <button className="diary-name inline" onClick={() => onOpenTitle(e)}>{e.title || e.name} <span>{yearOf(e)}</span></button>
               </p>

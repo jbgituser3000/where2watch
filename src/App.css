@@ -1128,3 +1128,14 @@ button.diary-name:hover { color: #fff; text-decoration: underline; }
 }
 .fav-card.holiday .fav-plus { color: #8fa6c0; }
 
+
+/* member number next to usernames (#1 gold, #2 silver, #3 bronze) */
+.member-badge {
+  display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px;
+  font-size: 0.72rem; font-weight: 800; line-height: 1.4; letter-spacing: 0.02em; vertical-align: middle;
+  color: #b8b8d0; background: #1d1d2c; border: 1px solid #34344a;
+}
+.member-badge.lg { margin-left: 10px; padding: 2px 9px; font-size: 0.85rem; }
+.member-badge.gold   { color: #3a2a00; background: linear-gradient(135deg, #fff0a8, #f5c542 45%, #c8901a); border-color: #ffd65a; box-shadow: 0 0 10px rgba(245, 197, 66, 0.45); }
+.member-badge.silver { color: #24262e; background: linear-gradient(135deg, #ffffff, #c9ced8 45%, #8d94a3); border-color: #dfe3ea; box-shadow: 0 0 8px rgba(201, 206, 216, 0.3); }
+.member-badge.bronze { color: #2e1606; background: linear-gradient(135deg, #f6c79a, #c9803f 45%, #8a4d1c); border-color: #e0a06a; box-shadow: 0 0 8px rgba(201, 128, 63, 0.3); }

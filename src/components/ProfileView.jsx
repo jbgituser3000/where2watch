@@ -3,6 +3,7 @@ import { setAvatar, removeAvatar, avatarUrl, checkImage } from '../avatar'
 import AvatarCropper from './AvatarCropper'
 import LetterboxdImport from './LetterboxdImport'
 import DiaryView from './DiaryView'
+import MemberBadge from './MemberBadge'
 import FavoritesGrid from './FavoritesGrid'
 import ShareSettings from './ShareSettings'
 
@@ -65,7 +66,7 @@ export default function ProfileView({ auth, diary, favorites, watchlist, onOpenA
             <input ref={fileRef} type="file" accept="image/*" hidden onChange={pick} />
             {cropping && <AvatarCropper file={cropping} busy={busy} onSave={saveCrop} onClose={() => !busy && setCropping(null)} />}
             <div className="profile-info">
-              <h2 className="section-title">{myProfile?.username ? `@${myProfile.username}` : user.email.split('@')[0]}</h2>
+              <h2 className="section-title">{myProfile?.username ? `@${myProfile.username}` : user.email.split('@')[0]}<MemberBadge no={myProfile?.member_no} size="lg" /></h2>
               <p className="hint">{user.email}{myProfile?.is_public && <> · {myProfile.show_email ? 'shown publicly' : 'hidden from others'}</>}</p>
               <div className="profile-actions">
                 <button className="link-btn" onClick={() => fileRef.current?.click()} disabled={busy}>
