@@ -57,6 +57,14 @@ export async function searchMovies(query, year) {
   return data.results || []
 }
 
+// Search TV shows only (for the favorite-show slot)
+export async function searchTV(query) {
+  const res = await tmdb('search/tv', { query })
+  if (!res.ok) throw new Error(`TMDB ${res.status}`)
+  const data = await res.json()
+  return data.results || []
+}
+
 // Search people (directors, actors) for profile favorites
 export async function searchPeople(query) {
   const res = await tmdb('search/person', { query })

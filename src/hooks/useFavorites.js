@@ -1,7 +1,7 @@
 import useStoredState from './useStoredState'
 
 // Profile favorites: one pick per slot, a bit like Letterboxd's top four.
-// kind 'movie' slots hold a film; 'person' slots hold a director/actor/actress.
+// kind 'movie' slots hold a film; 'tv' a show; 'person' slots hold a director/actor/actress.
 // Seasonal slots only exist inside their window (months are 1-12, inclusive,
 // and may wrap past New Year). Outside it the slot and any pick in it are
 // hidden everywhere; the pick comes back the next time the season opens.
@@ -22,6 +22,7 @@ const ALL_SLOTS = [
   { slot: 'funniest', label: 'Funniest', kind: 'movie', genre: 35 },
   { slot: 'underrated', label: 'Most underrated', kind: 'movie' },
   { slot: 'overrated', label: 'Overrated', kind: 'movie' },
+  { slot: 'tvshow', label: 'Favorite TV show', kind: 'tv' },
   { slot: 'director', label: 'Favorite director', kind: 'person', department: 'Directing' },
   { slot: 'actor', label: 'Favorite actor', kind: 'person', department: 'Acting', gender: 2 },
   { slot: 'actress', label: 'Favorite actress', kind: 'person', department: 'Acting', gender: 1 },
@@ -42,7 +43,9 @@ export default function useFavorites() {
     if (!def) return
     const entry = def.kind === 'movie'
       ? { slot, kind: 'movie', media_type: 'movie', id: pick.id, title: pick.title, poster_path: pick.poster_path || null, release_date: pick.release_date || '' }
-      : { slot, kind: 'person', id: pick.id, name: pick.name, profile_path: pick.profile_path || null }
+      : def.kind === 'tv'
+        ? { slot, kind: 'tv', media_type: 'tv', id: pick.id, title: pick.name, name: pick.name, poster_path: pick.poster_path || null, release_date: pick.first_air_date || '' }
+        : { slot, kind: 'person', id: pick.id, name: pick.name, profile_path: pick.profile_path || null }
     setFavorites(prev => [...prev.filter(f => f.slot !== slot), entry])
   }
 

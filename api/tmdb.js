@@ -6,7 +6,7 @@
 const TMDB = 'https://api.themoviedb.org/3'
 
 const ALLOWED = [
-  /^search\/(multi|movie|person)$/,
+  /^search\/(multi|movie|tv|person)$/,
   /^(movie|tv)\/\d{1,9}$/,
   /^(movie|tv)\/\d{1,9}\/watch\/providers$/,
   /^watch\/providers\/(movie|tv)$/,

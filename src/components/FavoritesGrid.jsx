@@ -7,6 +7,7 @@ const POSTER = 'https://image.tmdb.org/t/p/w185'
 // Seasonal slots (e.g. holiday movie) close out the Films row while they're in season
 const GROUPS = [
   { key: 'movie', heading: 'Films', match: s => s.kind === 'movie' },
+  { key: 'tv', heading: 'TV', match: s => s.kind === 'tv' },
   { key: 'person', heading: 'People', match: s => s.kind === 'person' },
 ]
 
@@ -23,7 +24,7 @@ const Flake = ({ className }) => (
   </svg>
 )
 
-// The profile's favorites: films and people, one per category
+// The profile's favorites: films, a TV show and people, one per category
 export default function FavoritesGrid({ favorites, onOpenTitle, readOnly = false }) {
   const [editing, setEditing] = useState(null)
   const def = FAVORITE_SLOTS.find(s => s.slot === editing)
@@ -50,8 +51,8 @@ export default function FavoritesGrid({ favorites, onOpenTitle, readOnly = false
                   <button
                     type="button"
                     className="fav-art"
-                    onClick={() => (fav?.kind === 'movie' ? onOpenTitle(fav) : !readOnly && setEditing(s.slot))}
-                    disabled={readOnly && fav?.kind !== 'movie'}
+                    onClick={() => (fav && fav.kind !== 'person' ? onOpenTitle(fav) : !readOnly && setEditing(s.slot))}
+                    disabled={readOnly && (!fav || fav.kind === 'person')}
                     title={fav ? (fav.title || fav.name) : `Pick your ${s.label.toLowerCase()}${s.season ? ` (here until ${s.season.untilLabel})` : ''}`}
                   >
                     {fav

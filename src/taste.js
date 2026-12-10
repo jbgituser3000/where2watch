@@ -29,7 +29,7 @@ export function tasteMatch(mine, theirs) {
   // overlap: share of the smaller diary the two have both seen
   const overlap = Math.min(a.size, b.size) ? bothSeen.length / Math.min(a.size, b.size) : 0
 
-  const favKey = f => (f.kind === 'person' ? `person:${f.id}` : `movie:${f.id}`)
+  const favKey = f => `${f.kind || 'movie'}:${f.id}`
   const myFavs = new Map((mine.favorites || []).filter(isActiveFavorite).map(f => [favKey(f), f]))
   const sharedFavorites = []
   const seenFav = new Set()

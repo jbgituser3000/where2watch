@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { searchMovies, searchPeople } from '../api/tmdb'
+import { searchMovies, searchPeople, searchTV } from '../api/tmdb'
 
 const THUMB = 'https://image.tmdb.org/t/p/w92'
 
@@ -23,9 +23,9 @@ export default function FavoritePicker({ def, current, onPick, onClear, onClose,
     setLoading(true)
     const t = setTimeout(async () => {
       try {
-        const list = def.kind === 'movie' ? await searchMovies(q) : await searchPeople(q)
+        const list = def.kind === 'movie' ? await searchMovies(q) : def.kind === 'tv' ? await searchTV(q) : await searchPeople(q)
         if (stale) return
-        const fits = r => def.kind === 'movie'
+        const fits = r => def.kind !== 'person'
           ? (def.genre ? r.genre_ids?.includes(def.genre) : true)
           : (r.known_for_department === def.department && (!def.gender || r.gender === def.gender || !r.gender))
         // stable sort: slot matches first, otherwise TMDB's relevance order
@@ -38,7 +38,7 @@ export default function FavoritePicker({ def, current, onPick, onClear, onClose,
     return () => { stale = true; clearTimeout(t) }
   }, [query, def])
 
-  const placeholder = def.kind === 'movie' ? 'Search for a film…' : `Search for a ${def.slot === 'director' ? 'director' : def.slot}…`
+  const placeholder = def.kind === 'movie' ? 'Search for a film…' : def.kind === 'tv' ? 'Search for a show…' : `Search for a ${def.slot === 'director' ? 'director' : def.slot}…`
 
   return (
     <div className="modal-backdrop" onMouseDown={onClose}>
@@ -62,9 +62,9 @@ export default function FavoritePicker({ def, current, onPick, onClear, onClose,
 
         <div className="fav-results">
           {results.map(r => {
-            const img = def.kind === 'movie' ? r.poster_path : r.profile_path
-            const sub = def.kind === 'movie'
-              ? (r.release_date || '').slice(0, 4)
+            const img = def.kind === 'person' ? r.profile_path : r.poster_path
+            const sub = def.kind !== 'person'
+              ? (r.release_date || r.first_air_date || '').slice(0, 4)
               : [r.known_for_department, (r.known_for || []).map(k => k.title || k.name).filter(Boolean).slice(0, 2).join(', ')].filter(Boolean).join(' · ')
             return (
               <button key={r.id} type="button" className="suggestion-item fav-result" onClick={() => { onPick(r); onClose() }}>
