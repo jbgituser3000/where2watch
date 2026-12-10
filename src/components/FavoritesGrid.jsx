@@ -54,7 +54,6 @@ export default function FavoritesGrid({ favorites, onOpenTitle, readOnly = false
                     disabled={readOnly && fav?.kind !== 'movie'}
                     title={fav ? (fav.title || fav.name) : `Pick your ${s.label.toLowerCase()}${s.season ? ` (here until ${s.season.untilLabel})` : ''}`}
                   >
-                    {s.season && <span className="fav-season-badge" title={`Seasonal: here until ${s.season.untilLabel}`}><Flake className="fav-flake" /></span>}
                     {fav
                       ? (img ? <img src={`${POSTER}${img}`} alt="" loading="lazy" /> : <span className="fav-noimg">{(fav.title || fav.name)[0]}</span>)
                       : <span className="fav-plus">+</span>}
