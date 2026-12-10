@@ -1110,10 +1110,10 @@ button.diary-name:hover { color: #fff; text-decoration: underline; }
 .fav-card.holiday { --cane: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22600%22%20height%3D%22600%22%3E%3Cdefs%3E%3Cpattern%20id%3D%22c%22%20width%3D%2224%22%20height%3D%2224%22%20patternUnits%3D%22userSpaceOnUse%22%20patternTransform%3D%22rotate%2845%29%22%3E%3Crect%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%23c8142f%22%2F%3E%3Crect%20x%3D%2212%22%20width%3D%223%22%20height%3D%2224%22%20fill%3D%22%23fbf7f0%22%2F%3E%3Crect%20x%3D%2215%22%20width%3D%226%22%20height%3D%2224%22%20fill%3D%22%2316804a%22%2F%3E%3Crect%20x%3D%2221%22%20width%3D%223%22%20height%3D%2224%22%20fill%3D%22%23fbf7f0%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.15%22%20stroke-linecap%3D%22round%22%3E%3Cg%20transform%3D%22rotate%280%206%2012%29%22%3E%3Cpath%20d%3D%22M6%207.6v8.8M4.9%208.7%206%209.8l1.1-1.1M4.9%2015.3%206%2014.2l1.1%201.1%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22rotate%2860%206%2012%29%22%3E%3Cpath%20d%3D%22M6%207.6v8.8M4.9%208.7%206%209.8l1.1-1.1M4.9%2015.3%206%2014.2l1.1%201.1%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22rotate%28120%206%2012%29%22%3E%3Cpath%20d%3D%22M6%207.6v8.8M4.9%208.7%206%209.8l1.1-1.1M4.9%2015.3%206%2014.2l1.1%201.1%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fpattern%3E%3C%2Fdefs%3E%3Crect%20width%3D%22600%22%20height%3D%22600%22%20fill%3D%22url%28%23c%29%22%2F%3E%3C%2Fsvg%3E"); }
 .fav-card.holiday .fav-art {
   position: relative;
-  border: 11px solid transparent;
+  border: 9px solid transparent;
   border-radius: 10px;
   background: linear-gradient(#0a0a12, #0a0a12) padding-box, var(--cane) border-box;
-  background-size: 100% 100%, 600px 600px;
+  background-size: 100% 100%, 480px 480px;
   background-repeat: no-repeat;
   box-shadow: inset 0 0 0 1px #00000080, 0 0 0 1px #00000066, 0 6px 20px #c8142f22;
 }
@@ -1123,7 +1123,7 @@ button.diary-name:hover { color: #fff; text-decoration: underline; }
 .fav-card.holiday.empty .fav-art {
   border-style: solid;
   background: linear-gradient(180deg, #151b2c, #0f0f1c) padding-box, var(--cane) border-box;
-  background-size: 100% 100%, 600px 600px;
+  background-size: 100% 100%, 480px 480px;
   background-repeat: no-repeat;
 }
 .fav-card.holiday .fav-plus { color: #8fa6c0; }
