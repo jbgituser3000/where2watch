@@ -4,7 +4,7 @@ import FavoritePicker from './FavoritePicker'
 
 const POSTER = 'https://image.tmdb.org/t/p/w185'
 
-// Seasonal slots (e.g. holiday movie) lead the Films row while they're in season
+// Seasonal slots (e.g. holiday movie) close out the Films row while they're in season
 const GROUPS = [
   { key: 'movie', heading: 'Films', match: s => s.kind === 'movie' },
   { key: 'person', heading: 'People', match: s => s.kind === 'person' },
@@ -35,7 +35,7 @@ export default function FavoritesGrid({ favorites, onOpenTitle, readOnly = false
       <h2 className="section-title diary-title">Favorites</h2>
       {GROUPS.map(({ key, heading, match }) => {
         const slots = FAVORITE_SLOTS.filter(s => match(s) && (!readOnly || favorites.get(s.slot)))
-          .sort((a, b) => !!b.season - !!a.season)
+          .sort((a, b) => !!a.season - !!b.season)
         return slots.length === 0 ? null : (
         <div key={key} className={`fav-group fav-group-${key}`}>
           <h3 className="fav-group-title">{heading}</h3>
